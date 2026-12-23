@@ -1,0 +1,146 @@
+{
+  "js/config.js": {
+    "mtime": 1798021311.24,
+    "seen": 1798021418.4565594,
+    "ast_hash": "57746fa186e5c58cb61788a8b9008d1e",
+    "semantic_hash": "57746fa186e5c58cb61788a8b9008d1e"
+  },
+  "js/core.js": {
+    "mtime": 1798021311.26,
+    "seen": 1798021418.4565682,
+    "ast_hash": "78ea0a50bd315eb57465f6ae95012cfa",
+    "semantic_hash": "78ea0a50bd315eb57465f6ae95012cfa"
+  },
+  "js/nav.js": {
+    "mtime": 1798021311.29,
+    "seen": 1798021418.4565718,
+    "ast_hash": "1cd64dada2f759717c11911dfb861124",
+    "semantic_hash": "1cd64dada2f759717c11911dfb861124"
+  },
+  "js/pages/create-order.js": {
+    "mtime": 1798021362.63,
+    "seen": 1798021418.4565742,
+    "ast_hash": "edde0e6bfa3e8aa9016b1ea9e02dc0ba",
+    "semantic_hash": "edde0e6bfa3e8aa9016b1ea9e02dc0ba"
+  },
+  "js/pages/home.js": {
+    "mtime": 1798021362.58,
+    "seen": 1798021418.4565763,
+    "ast_hash": "7155c9025f9aa87120ec70d70000e787",
+    "semantic_hash": "7155c9025f9aa87120ec70d70000e787"
+  },
+  "js/pages/login.js": {
+    "mtime": 1798021362.61,
+    "seen": 1798021418.4565783,
+    "ast_hash": "95391172f32d994ec5ac197f17160ff8",
+    "semantic_hash": "95391172f32d994ec5ac197f17160ff8"
+  },
+  "js/pages/orders.js": {
+    "mtime": 1798021362.64,
+    "seen": 1798021418.4565804,
+    "ast_hash": "c2bf40fe2fd2ce879126de1b27d7acf9",
+    "semantic_hash": "c2bf40fe2fd2ce879126de1b27d7acf9"
+  },
+  "js/pages/register.js": {
+    "mtime": 1798021362.59,
+    "seen": 1798021418.456582,
+    "ast_hash": "430f929aaaa2b97bc35852ead339e474",
+    "semantic_hash": "430f929aaaa2b97bc35852ead339e474"
+  },
+  "js/supabase-client.js": {
+    "mtime": 1798021311.27,
+    "seen": 1798021418.4565842,
+    "ast_hash": "46b86d148dee7178b09858631a9b12bf",
+    "semantic_hash": "46b86d148dee7178b09858631a9b12bf"
+  },
+  "supabase/migrations/001_initial_schema.sql": {
+    "mtime": 1798021253.57,
+    "seen": 1798021418.456586,
+    "ast_hash": "f19a0021d2867662c352b8031fd4db93",
+    "semantic_hash": "f19a0021d2867662c352b8031fd4db93"
+  },
+  "tests/core.test.mjs": {
+    "mtime": 1798021372.39,
+    "seen": 1798021418.4565878,
+    "ast_hash": "7cf01c483fd2612ff4713ae7a3024d94",
+    "semantic_hash": "7cf01c483fd2612ff4713ae7a3024d94"
+  },
+  "DESIGN.md": {
+    "mtime": 1798021253.52,
+    "seen": 1798021418.45659,
+    "ast_hash": "e0ae9895def4de7fa7e42bff45dff6dc",
+    "semantic_hash": "e0ae9895def4de7fa7e42bff45dff6dc"
+  },
+  "README.md": {
+    "mtime": 1798021253.55,
+    "seen": 1798021418.4565918,
+    "ast_hash": "3357f3598ccdc3af0967451b6840f047",
+    "semantic_hash": "3357f3598ccdc3af0967451b6840f047"
+  },
+  "create-order.html": {
+    "mtime": 1798021362.55,
+    "seen": 1798021418.4565938,
+    "ast_hash": "a8c75efb70acef940f4f4c3575506293",
+    "semantic_hash": "a8c75efb70acef940f4f4c3575506293"
+  },
+  "docs/SUPABASE_SETUP.md": {
+    "mtime": 1798021253.58,
+    "seen": 1798021418.4565954,
+    "ast_hash": "f8383ba8ae8f8047a9b0b4dbe5056458",
+    "semantic_hash": "f8383ba8ae8f8047a9b0b4dbe5056458"
+  },
+  "index.html": {
+    "mtime": 1798021362.5,
+    "seen": 1798021418.456597,
+    "ast_hash": "ec5c7d11be259f436bcbf2986ba86f2a",
+    "semantic_hash": "ec5c7d11be259f436bcbf2986ba86f2a"
+  },
+  "login.html": {
+    "mtime": 1798021362.53,
+    "seen": 1798021418.456599,
+    "ast_hash": "0aec950826582aaffa8b440e0814880b",
+    "semantic_hash": "0aec950826582aaffa8b440e0814880b"
+  },
+  "orders.html": {
+    "mtime": 1798021372.37,
+    "seen": 1798021418.4566014,
+    "ast_hash": "8278e1a7255661fde7b5716e91d5a4b6",
+    "semantic_hash": "8278e1a7255661fde7b5716e91d5a4b6"
+  },
+  "register.html": {
+    "mtime": 1798021362.52,
+    "seen": 1798021418.456603,
+    "ast_hash": "5e97faa5ec9da28ffe0ef8cd346cc3b2",
+    "semantic_hash": "5e97faa5ec9da28ffe0ef8cd346cc3b2"
+  },
+  "assets/images/campuscart-mark.svg": {
+    "mtime": 1798021292.33,
+    "seen": 1798021418.456605,
+    "ast_hash": "836a5e8f95cd8de29a10b9dae9826455",
+    "semantic_hash": "836a5e8f95cd8de29a10b9dae9826455"
+  },
+  "assets/images/store-koperasi.svg": {
+    "mtime": 1798021292.4,
+    "seen": 1798021418.4566066,
+    "ast_hash": "ba9185f767132a938947cd4dff29b8d6",
+    "semantic_hash": "ba9185f767132a938947cd4dff29b8d6"
+  },
+  "assets/images/store-minimart.svg": {
+    "mtime": 1798021292.35,
+    "seen": 1798021418.4566085,
+    "ast_hash": "bb82a6f26d99a12fe33f5702381ffc20",
+    "semantic_hash": "bb82a6f26d99a12fe33f5702381ffc20"
+  },
+  "assets/images/store-speedmart.svg": {
+    "mtime": 1798021292.37,
+    "seen": 1798021418.456611,
+    "ast_hash": "af6250f39014fc2152a3a19a00f1889d",
+    "semantic_hash": "af6250f39014fc2152a3a19a00f1889d"
+  },
+  "assets/images/store-stationery.svg": {
+    "mtime": 1798021292.38,
+    "seen": 1798021418.4566128,
+    "ast_hash": "b34830a24221f28136bed1e684d0893e",
+    "semantic_hash": "b34830a24221f28136bed1e684d0893e"
+  }
+}

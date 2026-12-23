@@ -1,0 +1,64 @@
+# Panduan Setup Supabase (Langkah Demi Langkah)
+
+Ikut 7 langkah ni untuk sambungkan website **CampusCart** ke database PostgreSQL sebenar di Supabase.
+
+## Langkah 1: Pause 1 Projek Lama (Jika Dah Penuh 2 Projek)
+1. Buka dashboard Supabase di `https://supabase.com/dashboard`.
+2. Pilih satu projek lama yang tak tengah dipakai.
+3. Pergi ke **Project Settings** -> **General** -> tekan **Pause project**.
+4. Data projek lama tak hilang, cuma sementara tak aktif.
+
+## Langkah 2: Buat Projek CampusCart Baru
+1. Tekan **New project**.
+2. Namakan projek: `CampusCart`.
+3. Pilih **Database Password** yang kuat dan simpan di tempat selamat.
+4. Di bahagian **Region**, pilih **Southeast Asia (Singapore)** supaya laju untuk pengguna di Malaysia.
+5. Tekan **Create new project** dan tunggu lebih kurang 1 hingga 2 minit sampai siap.
+
+## Langkah 3: Jalankan Skrip Database (`001_initial_schema.sql`)
+1. Di menu sebelah kiri Supabase, tekan **SQL Editor** -> **New query**.
+2. Buka fail `supabase/migrations/001_initial_schema.sql` dalam folder projek ini.
+3. Copy semua isi fail itu, tampal (paste) ke dalam SQL Editor Supabase, dan tekan **Run**.
+4. Pastikan keluar status **Success**. Skrip ini akan automatik cipta:
+   - 6 table (`profiles`, `stores`, `fee_settings`, `orders`, `order_items`, `receipts`)
+   - Row Level Security (RLS) supaya pengguna tak boleh curi tengok data orang lain
+   - Fungsi kiraan upah selamat (`create_order_with_items`), batal order (`cancel_pending_order`), dan terima kerja atomik (`accept_order_atomic`)
+   - 2 bucket Storage private (`shopper-qr` dan `order-receipts`, had 2MB, gambar sahaja)
+   - Data contoh 4 kedai & kadar upah RM 4.00 + RM 0.80/km
+
+## Langkah 4: Semak Tetapan Login (Untuk Mudah Test)
+1. Pergi ke **Authentication** -> **Providers** -> **Email**.
+2. Untuk ujian pantas semasa demo projek kelas, kau boleh matikan **Confirm email** supaya pelajar yang daftar boleh terus log masuk tanpa buka emel.
+3. *(Kalau nak biar hidup pun boleh, website sudah sedia tunjuk mesej suruh semak emel.)*
+
+## Langkah 5: Ambil Project URL & Publishable / Anon Key
+1. Pergi ke **Project Settings** -> **API** (atau **API Keys**).
+2. Copy **Project URL** (contoh: `https://xxxxxx.supabase.co`).
+3. Copy **anon public** key (atau **publishable key** yang bermula dengan `eyJ...` atau `sb_publishable_...`).
+
+> **AMARAN KESELAMATAN:** JANGAN sesekali copy atau tampal **`service_role`** / **secret key** ke dalam fail JavaScript atau GitHub. Kunci itu mempunyai kuasa penuh ke atas seluruh database.
+
+## Langkah 6: Tampal ke Dalam `js/config.js`
+Buka `js/config.js` dan gantikan 2 baris ini:
+
+```js
+export const SUPABASE_URL = 'https://PROJECT-KAU.supabase.co';
+export const SUPABASE_ANON_KEY = 'ANON-KEY-KAU';
+```
+
+Simpan fail itu.
+
+## Langkah 7: Test di Laptop & Uji RLS Dengan 2 Akaun
+1. Jalankan server tempatan dari dalam folder `CampusCart Project`:
+   ```bash
+   python3 -m http.server 8000
+   ```
+2. Buka `http://localhost:8000` di browser.
+3. Daftar **Akaun A** (`register.html`), log masuk, buat 1 permintaan di `create-order.html`, dan semak ia muncul di `orders.html`.
+4. Cuba log masuk **Akaun B** (guna Incognito tab) dan buka `orders.html`. Akaun B mesti **tidak nampak** order milik Akaun A.
+5. Di `orders.html#account` pada Akaun B, pilih 1 bank dan upload 1 gambar QR (PNG/JPG/WEBP <= 2MB) untuk uji **Join as Shopper**.
+
+## Peringatan Sebelum Hari Presentation
+Projek Supabase Free Plan akan **auto-pause** kalau tak ada aktiviti selama 7 hari. Sehari sebelum presentation, buka website dan log masuk sekali supaya database kekal aktif.
+
+Juga ingat: sahkan dengan pensyarah sama ada Supabase cloud diterima untuk rubrik Localhost Deployment.

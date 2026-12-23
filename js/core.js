@@ -1,0 +1,103 @@
+// Pure shared helpers (no browser globals so Node unit tests run directly).
+
+const ALLOWED_UNAVAILABLE_ACTIONS = new Set(['skip', 'ask_replacement']);
+const ALLOWED_QR_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
+const MAX_QR_BYTES = 2 * 1024 * 1024;
+const ALLOWED_NEXT_PAGES = new Set(['index.html', 'create-order.html', 'orders.html', 'orders.html#account']);
+
+function roundMoney(value) {
+  return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+
+export function calculateShoppingFee(baseFee, distanceKm, ratePerKm) {
+  const base = Number(baseFee);
+  const dist = Number(distanceKm);
+  const rate = Number(ratePerKm);
+
+  if (!Number.isFinite(base) || base < 0) {
+    throw new Error('Base fee must be a non-negative number.');
+  }
+  if (!Number.isFinite(dist) || dist < 0) {
+    throw new Error('Distance must be a non-negative number.');
+  }
+  if (!Number.isFinite(rate) || rate < 0) {
+    throw new Error('Rate per km must be a non-negative number.');
+  }
+
+  const distanceCharge = roundMoney(dist * rate);
+  const shoppingFee = roundMoney(base + distanceCharge);
+
+  return {
+    baseFee: roundMoney(base),
+    distanceKm: roundMoney(dist),
+    ratePerKm: roundMoney(rate),
+    distanceCharge,
+    shoppingFee
+  };
+}
+
+export function formatRM(amount) {
+  const num = Number(amount);
+  if (!Number.isFinite(num)) return 'RM 0.00';
+  return `RM ${num.toFixed(2)}`;
+}
+
+export function validateOrderPayload(payload) {
+  const errors = [];
+  const storeId = String(payload?.storeId || '').trim();
+  const deliveryCollege = String(payload?.deliveryCollege || '').trim();
+  const items = Array.isArray(payload?.items) ? payload.items : [];
+
+  if (!storeId) errors.push('Please select a preferred store.');
+  if (!deliveryCollege) errors.push('Please select a delivery college.');
+  if (items.length === 0) {
+    errors.push('Add at least one item to your shopping list.');
+    return { ok: false, errors };
+  }
+
+  items.forEach((item, index) => {
+    const row = index + 1;
+    const name = String(item?.item_name || '').trim();
+    const qty = Number(item?.quantity);
+    const action = String(item?.unavailable_action || 'ask_replacement').trim();
+
+    if (name.length < 1 || name.length > 120) {
+      errors.push(`Item ${row}: name must be between 1 and 120 characters.`);
+    }
+    if (!Number.isFinite(qty) || qty <= 0) {
+      errors.push(`Item ${row}: quantity must be greater than zero.`);
+    }
+    if (!ALLOWED_UNAVAILABLE_ACTIONS.has(action)) {
+      errors.push(`Item ${row}: choose a valid unavailable-item instruction.`);
+    }
+  });
+
+  return { ok: errors.length === 0, errors };
+}
+
+export function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export function validateQrFile(file) {
+  if (!file) {
+    return { ok: false, error: 'Please select a QR code image file.' };
+  }
+  if (!ALLOWED_QR_TYPES.has(file.type)) {
+    return { ok: false, error: 'QR image must be PNG, JPEG, or WEBP.' };
+  }
+  if (file.size <= 0 || file.size > MAX_QR_BYTES) {
+    return { ok: false, error: 'QR image must be 2 MB or smaller.' };
+  }
+  return { ok: true, error: '' };
+}
+
+export function sanitizeNextPage(rawNext) {
+  const candidate = String(rawNext || '').trim();
+  return ALLOWED_NEXT_PAGES.has(candidate) ? candidate : 'orders.html';
+}

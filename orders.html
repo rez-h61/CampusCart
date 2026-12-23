@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Orders &amp; Account | CampusCart</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/campuscart-mark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main-content">
+    <div class="container">
+      <div id="setup-banner-slot"></div>
+
+      <div class="page-header">
+        <h1>My orders &amp; account</h1>
+        <p>Track your shopping requests, cancel Pending orders, update your student profile, or activate Shopper mode.</p>
+      </div>
+
+      <div id="created-banner" class="state-box is-success hidden" role="status"></div>
+
+      <div id="orders-page-state" class="state-box">
+        <h3>Loading your account</h3>
+        <p>Verifying your session and fetching your orders.</p>
+      </div>
+
+      <div id="orders-content" class="hidden">
+        <section aria-labelledby="orders-heading">
+          <div class="order-card-top">
+            <h2 id="orders-heading" class="section-heading">My Shopping Requests</h2>
+            <a href="create-order.html" class="btn btn-primary btn-sm">New Request</a>
+          </div>
+          <div id="orders-list" class="order-list" aria-live="polite"></div>
+        </section>
+
+        <section id="account" class="flow-section" aria-labelledby="account-heading">
+          <h2 id="account-heading" class="section-heading">Account &amp; Shopper Mode</h2>
+          <div class="account-grid">
+            <div class="card">
+              <h3 style="margin-top:0;">Student Profile</h3>
+              <form id="profile-form" class="form-grid" novalidate>
+                <div class="field">
+                  <label for="prof-email">Email</label>
+                  <input id="prof-email" class="input" type="email" disabled>
+                </div>
+                <div class="field">
+                  <label for="prof-name">Full name</label>
+                  <input id="prof-name" class="input" type="text" required maxlength="100">
+                </div>
+                <div class="field">
+                  <label for="prof-phone">Phone number</label>
+                  <input id="prof-phone" class="input" type="tel" maxlength="30">
+                </div>
+                <div class="field">
+                  <label for="prof-college">Default college residence</label>
+                  <select id="prof-college" class="select"></select>
+                </div>
+                <div id="profile-feedback" role="alert" aria-live="polite" class="hidden"></div>
+                <button type="submit" id="profile-save-btn" class="btn btn-cobalt">Save Profile</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="order-card-top">
+                <h3 style="margin:0;">Personal Shopper Mode</h3>
+                <span id="shopper-status-badge" class="badge badge-info">Customer only</span>
+              </div>
+              <p class="order-meta mt-sm">Activating Shopper mode is instant. You keep full Customer access to place your own orders, and you cannot accept your own orders.</p>
+
+              <div id="current-qr-wrap" class="mt-md hidden">
+                <p style="margin:0 0 0.5rem; font-weight:600; font-size:0.9rem;">Saved bank: <span id="current-bank-name"></span></p>
+                <img id="current-qr-img" class="qr-preview" alt="Your saved bank QR code for customer payments" width="220" height="220">
+              </div>
+
+              <form id="shopper-form" class="form-grid mt-md" novalidate>
+                <div class="field">
+                  <label for="shopper-bank">Select 1 bank for QR payment</label>
+                  <select id="shopper-bank" class="select" required></select>
+                </div>
+                <div class="field">
+                  <label for="shopper-qr-file">Bank QR code image (PNG, JPG, or WEBP, max 2 MB)</label>
+                  <input id="shopper-qr-file" class="input" type="file" accept="image/png,image/jpeg,image/webp">
+                  <span class="field-hint">Stored privately. Only customers whose orders you accept can view this QR.</span>
+                </div>
+                <div id="shopper-feedback" role="alert" aria-live="polite" class="hidden"></div>
+                <button type="submit" id="shopper-submit-btn" class="btn btn-primary">Join as Shopper</button>
+              </form>
+
+              <p class="field-hint mt-md">Shopper Jobs board is planned for Milestone 2.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>CampusCart: Student Personal Shopper System</span>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="index.html">Home</a>
+        <a href="create-order.html">Create Request</a>
+      </nav>
+    </div>
+  </footer>
+
+  <nav id="bottom-nav" class="bottom-nav"></nav>
+  <script type="module" src="js/pages/orders.js"></script>
+</body>
+</html>

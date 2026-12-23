@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create Shopping Request | CampusCart</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/campuscart-mark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main-content">
+    <div class="container">
+      <div id="setup-banner-slot"></div>
+
+      <div class="page-header">
+        <h1>Create shopping request</h1>
+        <p>Write items by quantity first. The final shopping fee is calculated and locked by the database when you submit.</p>
+      </div>
+
+      <div id="page-state" class="state-box">
+        <h3>Loading request form</h3>
+        <p>Checking your session and loading available stores.</p>
+      </div>
+
+      <div id="create-order-layout" class="create-order-grid hidden">
+        <form id="create-order-form" class="card form-grid" novalidate>
+          <div class="field">
+            <label for="order-college">Delivery college</label>
+            <select id="order-college" class="select" required></select>
+          </div>
+
+          <div class="field">
+            <label for="order-store">Preferred store (one store per request)</label>
+            <select id="order-store" class="select" required></select>
+          </div>
+
+          <div class="field">
+            <label for="order-notes">Delivery notes (optional)</label>
+            <textarea id="order-notes" class="textarea" maxlength="300" placeholder="Block, room, or preferred drop-off point"></textarea>
+            <span class="field-hint">Shared with your shopper after they accept your order.</span>
+          </div>
+
+          <div>
+            <div class="item-row-header">
+              <h2 class="section-heading" style="margin:0;">Shopping list</h2>
+              <button type="button" id="add-item-btn" class="btn btn-secondary btn-sm">Add Item</button>
+            </div>
+            <p class="field-hint mt-sm">Example: Gardenia Original bread, 1 loaf. Fresh chicken, 1 kg.</p>
+            <div id="items-container" class="items-list mt-sm"></div>
+          </div>
+
+          <div id="order-feedback" role="alert" aria-live="polite" class="hidden"></div>
+
+          <button type="submit" id="submit-order-btn" class="btn btn-primary w-full">Submit Shopping Request</button>
+        </form>
+
+        <aside class="card fee-card sticky-panel" aria-labelledby="summary-heading">
+          <h2 id="summary-heading">Shopping Fee Summary</h2>
+          <p id="summary-target" class="fee-target">Choose a store to preview the fee.</p>
+          <dl class="fee-rows">
+            <div class="fee-row">
+              <dt id="summary-distance-label">Sample road distance</dt>
+              <dd id="summary-distance-value">0.0 km</dd>
+            </div>
+            <div class="fee-row">
+              <dt>Base service charge</dt>
+              <dd id="summary-base-value">RM 0.00</dd>
+            </div>
+            <div class="fee-row">
+              <dt id="summary-rate-label">Distance charge</dt>
+              <dd id="summary-distance-charge">RM 0.00</dd>
+            </div>
+          </dl>
+          <div class="fee-total">
+            <span class="fee-total-label">Agreed Shopping Fee</span>
+            <span id="summary-total-value" class="fee-total-value">RM 0.00</span>
+          </div>
+          <p class="fee-disclaimer">No per-item surcharge. Actual item costs are recorded with receipt evidence after your shopper buys the items.</p>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>CampusCart: Student Personal Shopper System</span>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="index.html">Home</a>
+        <a href="orders.html">My Orders</a>
+      </nav>
+    </div>
+  </footer>
+
+  <nav id="bottom-nav" class="bottom-nav"></nav>
+  <script type="module" src="js/pages/create-order.js"></script>
+</body>
+</html>

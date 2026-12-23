@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusCart | Student Personal Shopper System</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/campuscart-mark.svg">
+  <meta name="description" content="Request a fellow student shopper to buy and deliver daily essentials to your college with transparent shopping fees.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main-content">
+    <div class="container">
+      <div id="setup-banner-slot"></div>
+
+      <section class="hero" aria-labelledby="hero-title">
+        <h1 id="hero-title">What do you need bought today?</h1>
+        <p class="hero-subtitle">Ask a fellow student shopper to buy and deliver essentials to your college. Shopping-request service with no live store stock.</p>
+
+        <form id="quick-request-form" class="hero-controls">
+          <div class="college-row">
+            <label for="hero-college">Deliver to:</label>
+            <select id="hero-college" class="college-select"></select>
+          </div>
+          <div class="quick-request-bar">
+            <label for="hero-item-input" class="sr-only">First item you need bought</label>
+            <input id="hero-item-input" type="text" maxlength="120" placeholder="e.g. Gardenia bread, milk">
+            <button type="submit" class="btn btn-primary">Create Request</button>
+          </div>
+        </form>
+      </section>
+
+      <div class="category-strip" role="group" aria-label="Starter item categories">
+        <button type="button" class="category-chip" data-starter="Chicken, approx. 1 kg">Groceries</button>
+        <button type="button" class="category-chip" data-starter="Full-cream milk, 1 carton">Snacks &amp; Drinks</button>
+        <button type="button" class="category-chip" data-starter="A4 foolscap paper, 1 pack">Stationery</button>
+        <button type="button" class="category-chip" data-starter="Toothpaste, 1 tube">Personal Care</button>
+      </div>
+
+      <section class="home-grid" aria-label="Stores and fee estimate">
+        <div>
+          <h2 class="section-heading">Preferred Nearby Stores</h2>
+          <p class="section-note">Select a store to update the sample shopping fee estimate.</p>
+          <div id="store-list-container" class="store-list" aria-live="polite">
+            <div class="state-box">
+              <h3>Loading stores</h3>
+              <p>Fetching campus and nearby store list.</p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="card fee-card sticky-panel" aria-labelledby="fee-heading">
+          <h2 id="fee-heading">Shopping Fee Estimate</h2>
+          <p id="fee-target" class="fee-target">Select a store and delivery college.</p>
+          <dl class="fee-rows">
+            <div class="fee-row">
+              <dt id="fee-distance-label">Sample road distance</dt>
+              <dd id="fee-distance-value">0.0 km</dd>
+            </div>
+            <div class="fee-row">
+              <dt>Base service charge</dt>
+              <dd id="fee-base-value">RM 0.00</dd>
+            </div>
+            <div class="fee-row">
+              <dt id="fee-rate-label">Distance charge</dt>
+              <dd id="fee-distance-charge-value">RM 0.00</dd>
+            </div>
+          </dl>
+          <div class="fee-total">
+            <span class="fee-total-label">Total Shopping Fee</span>
+            <span id="fee-total-value" class="fee-total-value">RM 0.00</span>
+          </div>
+          <p class="fee-disclaimer">Item costs are not included here. Your shopper records actual item prices with receipt evidence after purchase.</p>
+          <a id="fee-start-link" href="create-order.html" class="btn btn-cobalt w-full">Start Request With This Store</a>
+        </aside>
+      </section>
+
+      <section class="flow-section" aria-labelledby="flow-heading">
+        <h2 id="flow-heading" class="section-heading">How CampusCart works</h2>
+        <ol class="flow-list">
+          <li class="flow-item">
+            <span class="flow-step-num">Step 1</span>
+            <h3>Submit your list</h3>
+            <p>Choose your college, pick a store, review the fixed shopping fee, and write items by quantity.</p>
+          </li>
+          <li class="flow-item">
+            <span class="flow-step-num">Step 2</span>
+            <h3>Shopper buys items</h3>
+            <p>One student shopper accepts your request, purchases your items, and uploads receipt evidence.</p>
+          </li>
+          <li class="flow-item">
+            <span class="flow-step-num">Step 3</span>
+            <h3>Pay via shopper QR</h3>
+            <p>Scan your assigned shopper's bank QR for the actual item cost plus the agreed shopping fee.</p>
+          </li>
+          <li class="flow-item">
+            <span class="flow-step-num">Step 4</span>
+            <h3>Confirm handover</h3>
+            <p>Your shopper confirms payment, delivers your order, and you mark it completed once received.</p>
+          </li>
+        </ol>
+
+        <div class="shopper-callout">
+          <div>
+            <h2>Want to earn as a Personal Shopper?</h2>
+            <p>Every student starts as a Customer. Activate Shopper mode anytime inside your account with one bank QR code, while still keeping the ability to place your own orders.</p>
+          </div>
+          <a id="shopper-cta-link" href="register.html" class="btn btn-primary">Become a Shopper</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>CampusCart: Student Personal Shopper System (UTHM Group Project Prototype)</span>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="create-order.html">Create Request</a>
+        <a href="orders.html">My Orders</a>
+        <a href="login.html">Sign In</a>
+        <a href="docs/SUPABASE_SETUP.md">Setup Guide</a>
+      </nav>
+    </div>
+  </footer>
+
+  <nav id="bottom-nav" class="bottom-nav"></nav>
+  <script type="module" src="js/pages/home.js"></script>
+</body>
+</html>

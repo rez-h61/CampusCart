@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign In | CampusCart</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/campuscart-mark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main-content">
+    <div class="container">
+      <div id="setup-banner-slot"></div>
+
+      <div class="auth-wrap">
+        <div class="page-header">
+          <h1>Sign in to CampusCart</h1>
+          <p>Access your shopping requests, update your profile, or activate Shopper mode.</p>
+        </div>
+
+        <div class="card">
+          <form id="login-form" class="form-grid" novalidate>
+            <div class="field">
+              <label for="login-email">Email</label>
+              <input id="login-email" name="email" class="input" type="email" autocomplete="email" required placeholder="you@student.uthm.edu.my">
+            </div>
+
+            <div class="field">
+              <label for="login-password">Password</label>
+              <input id="login-password" name="password" class="input" type="password" autocomplete="current-password" required placeholder="Your password">
+            </div>
+
+            <div id="login-feedback" role="alert" aria-live="polite" class="hidden"></div>
+
+            <button id="login-submit" type="submit" class="btn btn-cobalt w-full">Sign In</button>
+          </form>
+
+          <p class="mt-md order-meta">New student? <a href="register.html">Create an account</a>.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>CampusCart: Student Personal Shopper System</span>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="index.html">Home</a>
+        <a href="register.html">Create Account</a>
+      </nav>
+    </div>
+  </footer>
+
+  <nav id="bottom-nav" class="bottom-nav"></nav>
+  <script type="module" src="js/pages/login.js"></script>
+</body>
+</html>
