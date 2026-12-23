@@ -62,3 +62,19 @@ Simpan fail itu.
 Projek Supabase Free Plan akan **auto-pause** kalau tak ada aktiviti selama 7 hari. Sehari sebelum presentation, buka website dan log masuk sekali supaya database kekal aktif.
 
 Juga ingat: sahkan dengan pensyarah sama ada Supabase cloud diterima untuk rubrik Localhost Deployment.
+
+## Langkah 8: Aktifkan Fungsi Shopper & Admin (`002_shopper_and_admin_rpcs.sql`)
+Selepas `001_initial_schema.sql` berjaya:
+1. Buka **SQL Editor** -> **New query** di Supabase.
+2. Copy dan paste semua isi fail `supabase/migrations/002_shopper_and_admin_rpcs.sql`, kemudian tekan **Run**.
+3. Skrip ini menambah fungsi selamat untuk **Shopper Jobs**, cadangan barang ganti, muat naik resit (`order-receipts`), pengesahan bayaran QR (`CustomerMarkedPaid` -> `Paid`), dan penyiapan order (`Delivered` -> `Completed`). Data akaun dan QR sedia ada **tidak akan hilang**.
+
+## Langkah 9: Cara Test Sebagai Shopper & Admin
+- **Test Customer + Shopper:** Shopper tidak boleh terima order sendiri. Buka **browser biasa** (Akaun A sebagai Customer buat order baru) dan **Incognito** (Akaun B yang sudah aktif Shopper Mode buka `shopper-jobs.html` dan tekan **Accept Job**).
+- **Test Admin:** Akaun pelajar biasa tidak boleh naik pangkat sendiri. Untuk jadikan satu akaun sebagai Admin, jalankan arahan ini di **Supabase SQL Editor** (ganti emel dengan emel kau):
+  ```sql
+  update public.profiles
+  set role = 'admin'
+  where id = (select id from auth.users where email = 'ai250163@student.uthm.edu.my');
+  ```
+  Lepas tu refresh website -> menu **Admin** (`admin.html`) akan muncul di bahagian atas dan dalam `orders.html#account`.

@@ -1,0 +1,386 @@
+import { isSupabaseConfigured } from '../config.js';
+import { formatRM, escapeHtml } from '../core.js';
+import { requireAuth, getCurrentProfile } from '../supabase-client.js';
+import { initNav } from '../nav.js';
+
+let authCtx = null;
+let allStores = [];
+
+function showFeedback(id, type, message) {
+  const el = document.getElementById(id);
+  el.className = type === 'error' ? 'form-error mt-sm' : 'form-success mt-sm';
+  el.textContent = message;
+  el.classList.remove('hidden');
+}
+
+function setupTabs() {
+  const tabs = [...document.querySelectorAll('.admin-tab')];
+  const activate = (selectedTab) => {
+    tabs.forEach((tab) => {
+      const isSelected = tab === selectedTab;
+      tab.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+      tab.tabIndex = isSelected ? 0 : -1;
+      const panel = document.getElementById(tab.getAttribute('aria-controls'));
+      if (panel) panel.classList.toggle('hidden', !isSelected);
+    });
+  };
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => activate(tab));
+    tab.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight') {
+        const next = tabs[(index + 1) % tabs.length];
+        next.focus();
+        activate(next);
+      } else if (event.key === 'ArrowLeft') {
+        const prev = tabs[(index - 1 + tabs.length) % tabs.length];
+        prev.focus();
+        activate(prev);
+      }
+    });
+  });
+
+  activate(tabs[0]);
+}
+
+function resetStoreForm() {
+  document.getElementById('store-edit-id').value = '';
+  document.getElementById('store-form').reset();
+  document.getElementById('store-form-heading').textContent = 'Add new store';
+  document.getElementById('store-save-btn').textContent = 'Add Store';
+  document.getElementById('store-cancel-edit').classList.add('hidden');
+}
+
+async function refreshData() {
+  const [usersRes, storesRes, feesRes, ordersRes] = await Promise.all([
+    authCtx.supabase.from('profiles').select('id, full_name, phone, default_college, role, is_shopper, is_active, created_at').order('created_at', { ascending: false }),
+    authCtx.supabase.from('stores').select('*').order('name', { ascending: true }),
+    authCtx.supabase.from('fee_settings').select('base_fee, rate_per_km').eq('id', 1).single(),
+    authCtx.supabase.from('orders').select('id, order_code, delivery_college, shopping_fee, actual_item_cost, order_status, payment_status, created_at, stores ( name )').order('created_at', { ascending: false }).limit(50)
+  ]);
+
+  if (usersRes.error) throw usersRes.error;
+  if (storesRes.error) throw storesRes.error;
+  if (feesRes.error) throw feesRes.error;
+  if (ordersRes.error) throw ordersRes.error;
+
+  const users = usersRes.data || [];
+  allStores = storesRes.data || [];
+  const orders = ordersRes.data || [];
+
+  document.getElementById('adm-stat-users').textContent = String(users.length);
+  document.getElementById('adm-stat-shoppers').textContent = String(users.filter((u) => u.is_shopper && u.is_active).length);
+  document.getElementById('adm-stat-orders').textContent = String(orders.length);
+  document.getElementById('adm-stat-completed').textContent = String(orders.filter((o) => o.order_status === 'Completed').length);
+
+  document.getElementById('fee-base-input').value = Number(feesRes.data.base_fee).toFixed(2);
+  document.getElementById('fee-rate-input').value = Number(feesRes.data.rate_per_km).toFixed(2);
+
+  renderStoresTable();
+  renderUsersTable(users);
+  renderOrdersTable(orders);
+}
+
+function renderStoresTable() {
+  const wrap = document.getElementById('stores-table-wrap');
+  if (allStores.length === 0) {
+    wrap.innerHTML = '<div class="state-box is-empty"><h3>No stores yet</h3><p>Add your first campus store using the form above.</p></div>';
+    return;
+  }
+
+  wrap.innerHTML = `
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Store</th>
+          <th>Category</th>
+          <th>Sample distance</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${allStores.map((s) => `
+          <tr>
+            <td>
+              <div style="display:flex; align-items:center; gap:0.6rem;">
+                <img src="${escapeHtml(s.image_url || 'assets/images/store-minimart.svg')}" alt="" class="store-thumb-sm" width="48" height="36">
+                <div>
+                  <strong>${escapeHtml(s.name)}</strong>
+                  <div class="order-meta">${escapeHtml(s.address)}</div>
+                </div>
+              </div>
+            </td>
+            <td>${escapeHtml(s.category)}</td>
+            <td class="tabular">${Number(s.sample_distance_km).toFixed(1)} km</td>
+            <td><span class="badge ${s.is_active ? 'badge-ok' : 'badge-err'}">${s.is_active ? 'Active' : 'Inactive'}</span></td>
+            <td>
+              <div class="action-row">
+                <button type="button" class="btn btn-secondary btn-sm edit-store-btn" data-id="${escapeHtml(s.id)}">Edit</button>
+                <button type="button" class="btn btn-secondary btn-sm toggle-store-btn" data-id="${escapeHtml(s.id)}" data-active="${s.is_active ? 'true' : 'false'}">${s.is_active ? 'Deactivate' : 'Activate'}</button>
+                <button type="button" class="btn btn-danger btn-sm delete-store-btn" data-id="${escapeHtml(s.id)}" data-name="${escapeHtml(s.name)}">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+
+  wrap.querySelectorAll('.edit-store-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const store = allStores.find((s) => s.id === btn.dataset.id);
+      if (!store) return;
+      document.getElementById('store-edit-id').value = store.id;
+      document.getElementById('store-name-input').value = store.name;
+      document.getElementById('store-category-input').value = store.category;
+      document.getElementById('store-address-input').value = store.address;
+      document.getElementById('store-distance-input').value = Number(store.sample_distance_km).toFixed(2);
+      document.getElementById('store-image-select').value = store.image_url || 'assets/images/store-minimart.svg';
+      document.getElementById('store-form-heading').textContent = `Edit store: ${store.name}`;
+      document.getElementById('store-save-btn').textContent = 'Save Changes';
+      document.getElementById('store-cancel-edit').classList.remove('hidden');
+      document.getElementById('store-name-input').focus();
+    });
+  });
+
+  wrap.querySelectorAll('.toggle-store-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const nextActive = btn.dataset.active !== 'true';
+      btn.disabled = true;
+      try {
+        const { error } = await authCtx.supabase
+          .from('stores')
+          .update({ is_active: nextActive })
+          .eq('id', btn.dataset.id);
+        if (error) throw error;
+        showFeedback('store-feedback', 'success', nextActive ? 'Store activated.' : 'Store deactivated.');
+        await refreshData();
+      } catch (err) {
+        btn.disabled = false;
+        showFeedback('store-feedback', 'error', err.message || 'Could not update store status.');
+      }
+    });
+  });
+
+  wrap.querySelectorAll('.delete-store-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      if (!window.confirm(`Delete store "${btn.dataset.name}"? Only unused stores can be deleted.`)) return;
+      btn.disabled = true;
+      try {
+        const { error } = await authCtx.supabase
+          .from('stores')
+          .delete()
+          .eq('id', btn.dataset.id);
+        if (error) throw error;
+        showFeedback('store-feedback', 'success', 'Store deleted.');
+        await refreshData();
+      } catch (err) {
+        btn.disabled = false;
+        showFeedback('store-feedback', 'error', 'Cannot delete a store that is linked to existing orders. Deactivate it instead.');
+      }
+    });
+  });
+}
+
+function renderUsersTable(users) {
+  const wrap = document.getElementById('users-table-wrap');
+  if (users.length === 0) {
+    wrap.innerHTML = '<div class="state-box is-empty"><h3>No users found</h3></div>';
+    return;
+  }
+
+  wrap.innerHTML = `
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>College</th>
+          <th>Role</th>
+          <th>Shopper</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${users.map((u) => {
+          const isSelf = u.id === authCtx.user.id;
+          return `
+            <tr>
+              <td>
+                <strong>${escapeHtml(u.full_name)}</strong>
+                <div class="order-meta">${escapeHtml(u.phone || 'No phone')}</div>
+              </td>
+              <td>${escapeHtml(u.default_college || 'Not set')}</td>
+              <td><span class="badge ${u.role === 'admin' ? 'badge-warn' : 'badge-info'}">${escapeHtml(u.role)}</span></td>
+              <td>${u.is_shopper ? '<span class="badge badge-ok">Yes</span>' : 'No'}</td>
+              <td><span class="badge ${u.is_active ? 'badge-ok' : 'badge-err'}">${u.is_active ? 'Active' : 'Deactivated'}</span></td>
+              <td>
+                ${isSelf
+                  ? '<span class="order-meta">Your account</span>'
+                  : `<button type="button" class="btn btn-sm ${u.is_active ? 'btn-danger' : 'btn-cobalt'} toggle-user-btn" data-id="${escapeHtml(u.id)}" data-active="${u.is_active ? 'true' : 'false'}">${u.is_active ? 'Deactivate' : 'Activate'}</button>`}
+              </td>
+            </tr>
+          `;
+        }).join('')}
+      </tbody>
+    </table>
+  `;
+
+  wrap.querySelectorAll('.toggle-user-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const nextActive = btn.dataset.active !== 'true';
+      btn.disabled = true;
+      try {
+        const { error } = await authCtx.supabase
+          .from('profiles')
+          .update({ is_active: nextActive })
+          .eq('id', btn.dataset.id);
+        if (error) throw error;
+        showFeedback('users-feedback', 'success', nextActive ? 'Account activated.' : 'Account deactivated.');
+        await refreshData();
+      } catch (err) {
+        btn.disabled = false;
+        showFeedback('users-feedback', 'error', err.message || 'Could not update account status.');
+      }
+    });
+  });
+}
+
+function renderOrdersTable(orders) {
+  const wrap = document.getElementById('admin-orders-table-wrap');
+  if (orders.length === 0) {
+    wrap.innerHTML = '<div class="state-box is-empty"><h3>No orders yet</h3><p>Orders submitted by students will appear here.</p></div>';
+    return;
+  }
+
+  wrap.innerHTML = `
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Order</th>
+          <th>Store &amp; college</th>
+          <th>Order status</th>
+          <th>Payment</th>
+          <th>Shopping fee</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${orders.map((o) => `
+          <tr>
+            <td class="tabular"><strong>${escapeHtml(o.order_code)}</strong></td>
+            <td>${escapeHtml(o.stores?.name || 'Store')}<div class="order-meta">${escapeHtml(o.delivery_college)}</div></td>
+            <td><span class="badge ${o.order_status === 'Completed' ? 'badge-ok' : o.order_status === 'Cancelled' ? 'badge-err' : 'badge-warn'}">${escapeHtml(o.order_status)}</span></td>
+            <td><span class="badge ${o.payment_status === 'Paid' ? 'badge-ok' : 'badge-info'}">${escapeHtml(o.payment_status)}</span></td>
+            <td class="tabular">${formatRM(o.shopping_fee)}</td>
+            <td><a href="order-details.html?id=${encodeURIComponent(o.id)}" class="btn btn-secondary btn-sm">Open</a></td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+async function init() {
+  await initNav('admin');
+  const stateBox = document.getElementById('admin-state');
+  const content = document.getElementById('admin-content');
+
+  if (!isSupabaseConfigured()) {
+    stateBox.className = 'state-box';
+    stateBox.innerHTML = '<h3>Supabase setup required</h3><p>Connect your Supabase project in <code>js/config.js</code>.</p>';
+    return;
+  }
+
+  authCtx = await requireAuth('admin.html');
+  if (!authCtx.user) return;
+
+  try {
+    const profile = await getCurrentProfile(authCtx.user.id);
+    if (profile?.role !== 'admin') {
+      stateBox.className = 'state-box is-error';
+      stateBox.setAttribute('role', 'alert');
+      stateBox.innerHTML = `
+        <h3>Admin access required</h3>
+        <p>This page is restricted to platform administrators. Regular student accounts cannot assign themselves admin privileges.</p>
+      `;
+      return;
+    }
+
+    setupTabs();
+    await refreshData();
+    stateBox.classList.add('hidden');
+    content.classList.remove('hidden');
+
+    document.getElementById('fees-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const baseFee = Number(document.getElementById('fee-base-input').value);
+      const ratePerKm = Number(document.getElementById('fee-rate-input').value);
+      if (!Number.isFinite(baseFee) || baseFee < 0 || !Number.isFinite(ratePerKm) || ratePerKm < 0) {
+        showFeedback('fees-feedback', 'error', 'Base fee and rate per km must be non-negative numbers.');
+        return;
+      }
+
+      const btn = document.getElementById('fees-save-btn');
+      btn.disabled = true;
+      try {
+        const { error } = await authCtx.supabase
+          .from('fee_settings')
+          .update({ base_fee: baseFee, rate_per_km: ratePerKm, updated_at: new Date().toISOString() })
+          .eq('id', 1);
+        if (error) throw error;
+        showFeedback('fees-feedback', 'success', 'Fee settings updated for future orders.');
+      } catch (err) {
+        showFeedback('fees-feedback', 'error', err.message || 'Could not update fee settings.');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('store-cancel-edit').addEventListener('click', resetStoreForm);
+
+    document.getElementById('store-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const editId = document.getElementById('store-edit-id').value;
+      const payload = {
+        name: document.getElementById('store-name-input').value.trim(),
+        category: document.getElementById('store-category-input').value.trim(),
+        address: document.getElementById('store-address-input').value.trim(),
+        sample_distance_km: Number(document.getElementById('store-distance-input').value),
+        image_url: document.getElementById('store-image-select').value
+      };
+
+      if (!payload.name || !payload.category || !payload.address || !Number.isFinite(payload.sample_distance_km) || payload.sample_distance_km < 0) {
+        showFeedback('store-feedback', 'error', 'Fill in store name, category, address, and a valid distance.');
+        return;
+      }
+
+      const btn = document.getElementById('store-save-btn');
+      btn.disabled = true;
+      try {
+        if (editId) {
+          const { error } = await authCtx.supabase.from('stores').update(payload).eq('id', editId);
+          if (error) throw error;
+          showFeedback('store-feedback', 'success', 'Store updated.');
+        } else {
+          const { error } = await authCtx.supabase.from('stores').insert({ ...payload, is_active: true });
+          if (error) throw error;
+          showFeedback('store-feedback', 'success', 'New store added.');
+        }
+        resetStoreForm();
+        await refreshData();
+      } catch (err) {
+        showFeedback('store-feedback', 'error', err.message || 'Could not save store.');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  } catch (err) {
+    stateBox.className = 'state-box is-error';
+    stateBox.setAttribute('role', 'alert');
+    stateBox.innerHTML = `<h3>Could not load admin dashboard</h3><p>${escapeHtml(err.message || 'Please refresh and try again.')}</p>`;
+  }
+}
+
+init();

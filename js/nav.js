@@ -1,5 +1,5 @@
 import { isSupabaseConfigured } from './config.js';
-import { getCurrentUser, signOut } from './supabase-client.js';
+import { getCurrentUser, getCurrentProfile, signOut } from './supabase-client.js';
 
 export async function initNav(activeKey) {
   const headerSlot = document.getElementById('site-header');
@@ -7,6 +7,9 @@ export async function initNav(activeKey) {
   const bannerSlot = document.getElementById('setup-banner-slot');
 
   const user = isSupabaseConfigured() ? await getCurrentUser().catch(() => null) : null;
+  const profile = user ? await getCurrentProfile(user.id).catch(() => null) : null;
+  const isShopper = profile?.is_shopper === true;
+  const isAdmin = profile?.role === 'admin';
 
   if (headerSlot) {
     const authControls = user
@@ -14,6 +17,14 @@ export async function initNav(activeKey) {
          <button type="button" id="nav-signout-btn" class="btn btn-cobalt btn-sm">Sign Out</button>`
       : `<a href="login.html" class="btn btn-secondary btn-sm"${activeKey === 'login' ? ' aria-current="page"' : ''}>Sign In</a>
          <a href="register.html" class="btn btn-cobalt btn-sm desktop-only-action"${activeKey === 'register' ? ' aria-current="page"' : ''}>Join CampusCart</a>`;
+
+    const shopperLinks = isShopper
+      ? `<a href="shopper-jobs.html"${activeKey === 'jobs' ? ' aria-current="page"' : ''}>Shopper Jobs</a>
+         <a href="my-jobs.html"${activeKey === 'my-jobs' ? ' aria-current="page"' : ''}>My Jobs</a>`
+      : '';
+    const adminLink = isAdmin
+      ? `<a href="admin.html"${activeKey === 'admin' ? ' aria-current="page"' : ''}>Admin</a>`
+      : '';
 
     headerSlot.innerHTML = `
       <div class="container header-inner">
@@ -25,6 +36,8 @@ export async function initNav(activeKey) {
           <a href="index.html"${activeKey === 'home' ? ' aria-current="page"' : ''}>Home</a>
           <a href="create-order.html"${activeKey === 'request' ? ' aria-current="page"' : ''}>Create Request</a>
           <a href="orders.html"${activeKey === 'orders' ? ' aria-current="page"' : ''}>My Orders</a>
+          ${shopperLinks}
+          ${adminLink}
         </nav>
         <div class="header-actions">${authControls}</div>
       </div>
@@ -44,7 +57,14 @@ export async function initNav(activeKey) {
     const accountHref = user ? 'orders.html#account' : 'login.html';
     const accountLabel = user ? 'Account' : 'Sign In';
     const accountActive = activeKey === 'account' || activeKey === 'login';
+    const jobsTab = isShopper
+      ? `<a href="shopper-jobs.html"${activeKey === 'jobs' || activeKey === 'my-jobs' ? ' aria-current="page"' : ''}>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 7h14l-1.2 12.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3L5 7Z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
+          <span>Jobs</span>
+        </a>`
+      : '';
 
+    bottomSlot.classList.toggle('has-five', isShopper);
     bottomSlot.setAttribute('aria-label', 'Mobile navigation');
     bottomSlot.innerHTML = `
       <a href="index.html"${activeKey === 'home' ? ' aria-current="page"' : ''}>
@@ -59,6 +79,7 @@ export async function initNav(activeKey) {
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5" stroke-linecap="round"/></svg>
         <span>Orders</span>
       </a>
+      ${jobsTab}
       <a href="${accountHref}"${accountActive ? ' aria-current="page"' : ''}>
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0" stroke-linecap="round"/></svg>
         <span>${accountLabel}</span>
@@ -74,4 +95,6 @@ export async function initNav(activeKey) {
       </div>
     `;
   }
+
+  return { user, profile };
 }

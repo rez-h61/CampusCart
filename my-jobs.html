@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Assigned Jobs | CampusCart</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/campuscart-mark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main-content">
+    <div class="container">
+      <div id="setup-banner-slot"></div>
+
+      <div class="order-card-top page-header">
+        <div>
+          <h1>My assigned jobs</h1>
+          <p>Open any job to update shopping status, record actual item cost and receipt, confirm QR payment, and mark delivery complete.</p>
+        </div>
+        <a href="shopper-jobs.html" class="btn btn-primary btn-sm">Browse Available Jobs</a>
+      </div>
+
+      <div id="my-jobs-state" class="state-box">
+        <h3>Loading your jobs</h3>
+        <p>Checking your shopper status and assigned orders.</p>
+      </div>
+
+      <div id="my-jobs-content" class="hidden">
+        <div class="stat-grid" aria-label="Shopper job summary">
+          <div class="stat-card">
+            <span class="stat-label">Active jobs</span>
+            <span id="stat-active" class="stat-value">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Completed jobs</span>
+            <span id="stat-completed" class="stat-value">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Paid &amp; completed</span>
+            <span id="stat-paid" class="stat-value">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Confirmed earnings</span>
+            <span id="stat-earnings" class="stat-value">RM 0.00</span>
+          </div>
+        </div>
+
+        <div id="my-jobs-list" class="order-list" aria-live="polite"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>CampusCart: Student Personal Shopper System</span>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="index.html">Home</a>
+        <a href="shopper-jobs.html">Available Jobs</a>
+        <a href="orders.html">My Orders</a>
+      </nav>
+    </div>
+  </footer>
+
+  <nav id="bottom-nav" class="bottom-nav"></nav>
+  <script type="module" src="js/pages/my-jobs.js"></script>
+</body>
+</html>

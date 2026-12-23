@@ -83,9 +83,11 @@ async function loadOrders() {
       `).join('');
 
       const canCancel = order.order_status === 'Pending';
-      const finalTotal = order.actual_item_cost !== null
-        ? formatRM(Number(order.actual_item_cost) + Number(order.shopping_fee))
-        : 'Pending receipt';
+      const finalTotal = order.order_status === 'Cancelled'
+        ? 'Cancelled'
+        : order.actual_item_cost !== null
+          ? formatRM(Number(order.actual_item_cost) + Number(order.shopping_fee))
+          : 'Pending receipt';
 
       return `
         <article class="card order-card">
@@ -108,9 +110,12 @@ async function loadOrders() {
               | Final Total: <strong>${escapeHtml(finalTotal)}</strong>
               ${order.cancel_reason ? `<div>Reason: ${escapeHtml(order.cancel_reason)}</div>` : ''}
             </div>
-            ${canCancel
-              ? `<button type="button" class="btn btn-danger btn-sm cancel-order-btn" data-order-id="${escapeHtml(order.id)}" data-order-code="${escapeHtml(order.order_code)}">Cancel Request</button>`
-              : ''}
+            <div class="action-row">
+              <a href="order-details.html?id=${encodeURIComponent(order.id)}" class="btn btn-cobalt btn-sm">View Details</a>
+              ${canCancel
+                ? `<button type="button" class="btn btn-danger btn-sm cancel-order-btn" data-order-id="${escapeHtml(order.id)}" data-order-code="${escapeHtml(order.order_code)}">Cancel Request</button>`
+                : ''}
+            </div>
           </div>
         </article>
       `;
@@ -170,11 +175,18 @@ async function renderAccount() {
   const submitBtn = document.getElementById('shopper-submit-btn');
   const qrWrap = document.getElementById('current-qr-wrap');
   const qrImg = document.getElementById('current-qr-img');
+  const shopperLinksWrap = document.getElementById('shopper-links-wrap');
+  const adminLinkWrap = document.getElementById('admin-link-wrap');
+
+  if (adminLinkWrap) {
+    adminLinkWrap.classList.toggle('hidden', currentProfile.role !== 'admin');
+  }
 
   if (currentProfile.is_shopper) {
     badge.className = 'badge badge-ok';
     badge.textContent = 'Shopper Active';
     submitBtn.textContent = 'Update Bank & QR';
+    shopperLinksWrap?.classList.remove('hidden');
     document.getElementById('current-bank-name').textContent = currentProfile.shopper_bank_name || 'Not set';
 
     if (currentProfile.shopper_qr_path) {
@@ -190,6 +202,7 @@ async function renderAccount() {
     badge.className = 'badge badge-info';
     badge.textContent = 'Customer only';
     submitBtn.textContent = 'Join as Shopper';
+    shopperLinksWrap?.classList.add('hidden');
     qrWrap.classList.add('hidden');
   }
 }
@@ -312,8 +325,8 @@ async function init() {
         currentProfile.shopper_bank_name = bankName;
         currentProfile.shopper_qr_path = qrPath;
         fileInput.value = '';
-        await renderAccount();
-        showInlineFeedback('shopper-feedback', 'success', 'Shopper mode is active. You can still place your own orders anytime.');
+        await Promise.all([renderAccount(), initNav(activeKey)]);
+        showInlineFeedback('shopper-feedback', 'success', 'Shopper mode is active. Use Shopper Jobs in the menu to accept requests.');
       } catch (err) {
         showInlineFeedback('shopper-feedback', 'error', err.message || 'Could not save Shopper settings.');
       } finally {

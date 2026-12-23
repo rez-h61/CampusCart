@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Order Details | CampusCart</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/campuscart-mark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main-content">
+    <div class="container">
+      <div id="setup-banner-slot"></div>
+
+      <div class="order-card-top page-header">
+        <div>
+          <h1 id="detail-heading">Order details</h1>
+          <p id="detail-subheading">Loading order information and status history.</p>
+        </div>
+        <div class="action-row">
+          <a id="detail-back-link" href="orders.html" class="btn btn-secondary btn-sm">Back to Orders</a>
+          <button type="button" id="detail-refresh-btn" class="btn btn-cobalt btn-sm">Refresh</button>
+        </div>
+      </div>
+
+      <div id="detail-feedback" role="alert" aria-live="polite" class="hidden"></div>
+
+      <div id="detail-state" class="state-box">
+        <h3>Loading order</h3>
+        <p>Fetching items, payment status, and receipt evidence.</p>
+      </div>
+
+      <div id="detail-content" class="detail-stack hidden"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>CampusCart: Student Personal Shopper System</span>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="index.html">Home</a>
+        <a href="orders.html">My Orders</a>
+        <a href="my-jobs.html">My Jobs</a>
+      </nav>
+    </div>
+  </footer>
+
+  <nav id="bottom-nav" class="bottom-nav"></nav>
+  <script type="module" src="js/pages/order-details.js"></script>
+</body>
+</html>

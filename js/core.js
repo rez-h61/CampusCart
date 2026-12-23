@@ -3,7 +3,17 @@
 const ALLOWED_UNAVAILABLE_ACTIONS = new Set(['skip', 'ask_replacement']);
 const ALLOWED_QR_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 const MAX_QR_BYTES = 2 * 1024 * 1024;
-const ALLOWED_NEXT_PAGES = new Set(['index.html', 'create-order.html', 'orders.html', 'orders.html#account']);
+const ALLOWED_NEXT_PAGES = new Set([
+  'index.html',
+  'create-order.html',
+  'orders.html',
+  'orders.html#account',
+  'shopper-jobs.html',
+  'my-jobs.html',
+  'admin.html'
+]);
+
+export const ORDER_STEPS = ['Pending', 'Accepted', 'Shopping', 'Delivering', 'Delivered', 'Completed'];
 
 function roundMoney(value) {
   return Math.round((value + Number.EPSILON) * 100) / 100;
@@ -40,6 +50,22 @@ export function formatRM(amount) {
   const num = Number(amount);
   if (!Number.isFinite(num)) return 'RM 0.00';
   return `RM ${num.toFixed(2)}`;
+}
+
+export function getOrderStepIndex(status) {
+  return ORDER_STEPS.indexOf(status);
+}
+
+export function calculateShopperEarnings(orders) {
+  if (!Array.isArray(orders)) return 0;
+  const total = orders.reduce((sum, order) => {
+    if (order?.order_status === 'Completed' && order?.payment_status === 'Paid') {
+      const fee = Number(order.shopping_fee);
+      return Number.isFinite(fee) && fee >= 0 ? sum + fee : sum;
+    }
+    return sum;
+  }, 0);
+  return roundMoney(total);
 }
 
 export function validateOrderPayload(payload) {
@@ -89,10 +115,27 @@ export function validateQrFile(file) {
     return { ok: false, error: 'Please select a QR code image file.' };
   }
   if (!ALLOWED_QR_TYPES.has(file.type)) {
-    return { ok: false, error: 'QR image must be PNG, JPEG, or WEBP.' };
+    return { ok: false, error: 'Image must be PNG, JPEG, or WEBP.' };
   }
   if (file.size <= 0 || file.size > MAX_QR_BYTES) {
-    return { ok: false, error: 'QR image must be 2 MB or smaller.' };
+    return { ok: false, error: 'Image must be 2 MB or smaller.' };
+  }
+  return { ok: true, error: '' };
+}
+
+export function validateReceiptInput({ actualCost, file, noReceiptNote }) {
+  const cost = Number(actualCost);
+  if (actualCost === '' || actualCost === null || actualCost === undefined || !Number.isFinite(cost) || cost < 0) {
+    return { ok: false, error: 'Actual item cost must be zero or greater.' };
+  }
+  const cleanNote = String(noReceiptNote || '').trim();
+  if (file) {
+    const fileCheck = validateQrFile(file);
+    if (!fileCheck.ok) return fileCheck;
+    return { ok: true, error: '' };
+  }
+  if (cleanNote.length < 3) {
+    return { ok: false, error: 'Upload a receipt image or write a short no-receipt explanation.' };
   }
   return { ok: true, error: '' };
 }

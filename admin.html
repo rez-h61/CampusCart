@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Dashboard | CampusCart</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/campuscart-mark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main-content">
+    <div class="container">
+      <div id="setup-banner-slot"></div>
+
+      <div class="page-header">
+        <h1>Admin dashboard</h1>
+        <p>Manage platform fee settings, preferred stores, student account status, and monitor orders.</p>
+      </div>
+
+      <div id="admin-state" class="state-box">
+        <h3>Loading admin dashboard</h3>
+        <p>Verifying administrator permissions.</p>
+      </div>
+
+      <div id="admin-content" class="hidden">
+        <div class="stat-grid" aria-label="Platform totals">
+          <div class="stat-card">
+            <span class="stat-label">Total users</span>
+            <span id="adm-stat-users" class="stat-value">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Active shoppers</span>
+            <span id="adm-stat-shoppers" class="stat-value">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Total orders</span>
+            <span id="adm-stat-orders" class="stat-value">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Completed orders</span>
+            <span id="adm-stat-completed" class="stat-value">0</span>
+          </div>
+        </div>
+
+        <div class="admin-tabs" role="tablist" aria-label="Admin sections">
+          <button type="button" class="admin-tab" role="tab" id="tab-fees" aria-selected="true" aria-controls="panel-fees">Fee Settings</button>
+          <button type="button" class="admin-tab" role="tab" id="tab-stores" aria-selected="false" aria-controls="panel-stores">Stores</button>
+          <button type="button" class="admin-tab" role="tab" id="tab-users" aria-selected="false" aria-controls="panel-users">Users</button>
+          <button type="button" class="admin-tab" role="tab" id="tab-orders" aria-selected="false" aria-controls="panel-orders">Orders</button>
+        </div>
+
+        <section id="panel-fees" role="tabpanel" aria-labelledby="tab-fees" class="card">
+          <h2 class="section-heading">Shopping fee rates</h2>
+          <p class="section-note">Changes apply only to future shopping requests. Existing orders keep their agreed fee snapshot.</p>
+          <form id="fees-form" class="form-grid" style="max-width:420px;" novalidate>
+            <div class="field">
+              <label for="fee-base-input">Base service charge (RM)</label>
+              <input id="fee-base-input" class="input tabular" type="number" min="0" step="0.10" required>
+            </div>
+            <div class="field">
+              <label for="fee-rate-input">Distance rate per km (RM)</label>
+              <input id="fee-rate-input" class="input tabular" type="number" min="0" step="0.05" required>
+            </div>
+            <div id="fees-feedback" role="alert" aria-live="polite" class="hidden"></div>
+            <button type="submit" id="fees-save-btn" class="btn btn-cobalt">Save Fee Settings</button>
+          </form>
+        </section>
+
+        <section id="panel-stores" role="tabpanel" aria-labelledby="tab-stores" class="detail-stack hidden">
+          <div class="card">
+            <div class="order-card-top">
+              <h2 id="store-form-heading" class="section-heading" style="margin:0;">Add new store</h2>
+              <button type="button" id="store-cancel-edit" class="btn btn-secondary btn-sm hidden">Cancel Edit</button>
+            </div>
+            <form id="store-form" class="form-grid mt-md" novalidate>
+              <input id="store-edit-id" type="hidden">
+              <div class="account-grid">
+                <div class="field">
+                  <label for="store-name-input">Store name</label>
+                  <input id="store-name-input" class="input" type="text" required maxlength="100" placeholder="e.g. Mini Mart Siswa">
+                </div>
+                <div class="field">
+                  <label for="store-category-input">Category</label>
+                  <input id="store-category-input" class="input" type="text" required maxlength="60" placeholder="e.g. Campus Store">
+                </div>
+                <div class="field">
+                  <label for="store-address-input">Address</label>
+                  <input id="store-address-input" class="input" type="text" required maxlength="180" placeholder="Street or campus block">
+                </div>
+                <div class="field">
+                  <label for="store-distance-input">Sample road distance (km)</label>
+                  <input id="store-distance-input" class="input tabular" type="number" min="0" step="0.1" required>
+                </div>
+                <div class="field">
+                  <label for="store-image-select">Store thumbnail image</label>
+                  <select id="store-image-select" class="select">
+                    <option value="assets/images/store-minimart.svg">Campus Store icon</option>
+                    <option value="assets/images/store-speedmart.svg">Grocery Store icon</option>
+                    <option value="assets/images/store-stationery.svg">Stationery icon</option>
+                    <option value="assets/images/store-koperasi.svg">Co-op Store icon</option>
+                  </select>
+                </div>
+              </div>
+              <div id="store-feedback" role="alert" aria-live="polite" class="hidden"></div>
+              <div>
+                <button type="submit" id="store-save-btn" class="btn btn-primary">Add Store</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="stores-table-wrap" class="table-scroll"></div>
+        </section>
+
+        <section id="panel-users" role="tabpanel" aria-labelledby="tab-users" class="hidden">
+          <div id="users-feedback" role="alert" aria-live="polite" class="hidden"></div>
+          <div id="users-table-wrap" class="table-scroll"></div>
+        </section>
+
+        <section id="panel-orders" role="tabpanel" aria-labelledby="tab-orders" class="hidden">
+          <div id="admin-orders-table-wrap" class="table-scroll"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>CampusCart: Student Personal Shopper System</span>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="index.html">Home</a>
+        <a href="orders.html">My Orders</a>
+      </nav>
+    </div>
+  </footer>
+
+  <nav id="bottom-nav" class="bottom-nav"></nav>
+  <script type="module" src="js/pages/admin.js"></script>
+</body>
+</html>

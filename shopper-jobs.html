@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Available Shopper Jobs | CampusCart</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/campuscart-mark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main-content">
+    <div class="container">
+      <div id="setup-banner-slot"></div>
+
+      <div class="order-card-top page-header">
+        <div>
+          <h1>Available shopper jobs</h1>
+          <p>Review the store, shopping list, delivery college, and agreed shopping fee before accepting. Customer phone numbers and exact delivery notes unlock only after you accept.</p>
+        </div>
+        <div class="action-row">
+          <a href="my-jobs.html" class="btn btn-secondary btn-sm">My Assigned Jobs</a>
+          <button type="button" id="refresh-jobs-btn" class="btn btn-cobalt btn-sm">Refresh Jobs</button>
+        </div>
+      </div>
+
+      <div id="jobs-feedback" role="alert" aria-live="polite" class="hidden"></div>
+
+      <div id="jobs-state" class="state-box">
+        <h3>Loading available jobs</h3>
+        <p>Checking your shopper status and fetching open requests.</p>
+      </div>
+
+      <div id="jobs-list" class="order-list hidden" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>CampusCart: Student Personal Shopper System</span>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="index.html">Home</a>
+        <a href="my-jobs.html">My Jobs</a>
+        <a href="orders.html">My Orders</a>
+      </nav>
+    </div>
+  </footer>
+
+  <nav id="bottom-nav" class="bottom-nav"></nav>
+  <script type="module" src="js/pages/shopper-jobs.js"></script>
+</body>
+</html>
