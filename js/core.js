@@ -144,3 +144,77 @@ export function sanitizeNextPage(rawNext) {
   const candidate = String(rawNext || '').trim();
   return ALLOWED_NEXT_PAGES.has(candidate) ? candidate : 'orders.html';
 }
+
+function roundCoord(value) {
+  return Math.round(value * 1_000_000) / 1_000_000;
+}
+
+function validLatLng(lat, lng) {
+  return (
+    Number.isFinite(lat) &&
+    Number.isFinite(lng) &&
+    lat >= -90 &&
+    lat <= 90 &&
+    lng >= -180 &&
+    lng <= 180
+  );
+}
+
+export function parseMapLocation(rawInput) {
+  const text = String(rawInput || '').trim();
+  if (!text) {
+    return { ok: false, error: 'Paste a Google Maps URL or latitude, longitude.' };
+  }
+
+  if (/maps\.app\.goo\.gl|goo\.gl\/maps/i.test(text)) {
+    return {
+      ok: false,
+      error: 'Short Google Maps links cannot be read directly by the browser. Open the link first, then copy the full URL from the address bar or right-click the pin to copy coordinates (e.g. 1.8586, 103.0846).'
+    };
+  }
+
+  // Exact place pin inside Google Maps URL (!3d<lat>!4d<lng>) takes priority over viewport center
+  const pinMatch = text.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/);
+  if (pinMatch) {
+    const lat = Number(pinMatch[1]);
+    const lng = Number(pinMatch[2]);
+    if (validLatLng(lat, lng)) {
+      return { ok: true, lat: roundCoord(lat), lng: roundCoord(lng), error: '' };
+    }
+  }
+
+  // Google Maps viewport coordinate (@lat,lng)
+  const atMatch = text.match(/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/);
+  if (atMatch) {
+    const lat = Number(atMatch[1]);
+    const lng = Number(atMatch[2]);
+    if (validLatLng(lat, lng)) {
+      return { ok: true, lat: roundCoord(lat), lng: roundCoord(lng), error: '' };
+    }
+  }
+
+  // Query parameters (?q=lat,lng, ?query=lat,lng, ?ll=lat,lng)
+  const queryMatch = text.match(/[?&](?:q|query|ll)=(-?\d+(?:\.\d+)?)(?:%2C|,\s*)(-?\d+(?:\.\d+)?)/i);
+  if (queryMatch) {
+    const lat = Number(queryMatch[1]);
+    const lng = Number(queryMatch[2]);
+    if (validLatLng(lat, lng)) {
+      return { ok: true, lat: roundCoord(lat), lng: roundCoord(lng), error: '' };
+    }
+  }
+
+  // Plain coordinates (e.g. "1.8586, 103.0846")
+  const plainMatch = text.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+  if (plainMatch) {
+    const lat = Number(plainMatch[1]);
+    const lng = Number(plainMatch[2]);
+    if (validLatLng(lat, lng)) {
+      return { ok: true, lat: roundCoord(lat), lng: roundCoord(lng), error: '' };
+    }
+  }
+
+  return {
+    ok: false,
+    error: 'Could not find coordinates. Use a full Google Maps URL or format like 1.8586, 103.0846.'
+  };
+}

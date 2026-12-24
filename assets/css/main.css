@@ -705,7 +705,7 @@ main {
 
 /* Route map preview inside Fee Estimate card */
 .route-map-box {
-  height: 160px;
+  height: 185px;
   width: 100%;
   border-radius: 10px;
   overflow: hidden;
@@ -714,6 +714,26 @@ main {
   margin-bottom: 0.9rem;
   position: relative;
   z-index: 1;
+}
+
+.route-reset-btn {
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  border: 1.5px solid var(--border-control);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 30px;
+  box-shadow: 0 2px 6px rgba(24, 24, 27, 0.14);
+}
+
+.route-reset-btn:hover {
+  background: var(--bg-muted);
+  border-color: var(--brand-crimson);
+  color: var(--brand-crimson);
 }
 
 .route-map-fallback {

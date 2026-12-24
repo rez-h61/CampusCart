@@ -1,5 +1,5 @@
 import { isSupabaseConfigured } from '../config.js';
-import { formatRM, escapeHtml } from '../core.js';
+import { formatRM, escapeHtml, parseMapLocation } from '../core.js';
 import { requireAuth, getCurrentProfile } from '../supabase-client.js';
 import { initNav } from '../nav.js';
 
@@ -112,7 +112,12 @@ function renderStoresTable() {
               </div>
             </td>
             <td>${escapeHtml(s.category)}</td>
-            <td class="tabular">${Number(s.sample_distance_km).toFixed(1)} km</td>
+            <td class="tabular">
+              ${Number(s.sample_distance_km).toFixed(1)} km
+              <div class="mt-sm">
+                <span class="badge ${s.lat !== null && s.lat !== undefined && s.lng !== null && s.lng !== undefined ? 'badge-ok' : 'badge-info'}">${s.lat !== null && s.lat !== undefined && s.lng !== null && s.lng !== undefined ? 'Map pin set' : 'Sample only'}</span>
+              </div>
+            </td>
             <td><span class="badge ${s.is_active ? 'badge-ok' : 'badge-err'}">${s.is_active ? 'Active' : 'Inactive'}</span></td>
             <td>
               <div class="action-row">
@@ -137,6 +142,9 @@ function renderStoresTable() {
       document.getElementById('store-address-input').value = store.address;
       document.getElementById('store-distance-input').value = Number(store.sample_distance_km).toFixed(2);
       document.getElementById('store-image-select').value = store.image_url || 'assets/images/store-minimart.svg';
+      document.getElementById('store-map-link').value = '';
+      document.getElementById('store-lat-input').value = (store.lat !== null && store.lat !== undefined) ? String(store.lat) : '';
+      document.getElementById('store-lng-input').value = (store.lng !== null && store.lng !== undefined) ? String(store.lng) : '';
       document.getElementById('store-form-heading').textContent = `Edit store: ${store.name}`;
       document.getElementById('store-save-btn').textContent = 'Save Changes';
       document.getElementById('store-cancel-edit').classList.remove('hidden');
@@ -340,34 +348,65 @@ async function init() {
 
     document.getElementById('store-cancel-edit').addEventListener('click', resetStoreForm);
 
+    const mapLinkInput = document.getElementById('store-map-link');
+    const handleMapLinkInput = () => {
+      const raw = mapLinkInput.value.trim();
+      if (!raw) return;
+      const parsed = parseMapLocation(raw);
+      if (parsed.ok) {
+        document.getElementById('store-lat-input').value = String(parsed.lat);
+        document.getElementById('store-lng-input').value = String(parsed.lng);
+        showFeedback('store-feedback', 'success', `Coordinates extracted: ${parsed.lat}, ${parsed.lng}`);
+      } else {
+        showFeedback('store-feedback', 'error', parsed.error);
+      }
+    };
+    mapLinkInput.addEventListener('change', handleMapLinkInput);
+    mapLinkInput.addEventListener('input', handleMapLinkInput);
+
     document.getElementById('store-form').addEventListener('submit', async (event) => {
       event.preventDefault();
       const editId = document.getElementById('store-edit-id').value;
+      const latRaw = document.getElementById('store-lat-input').value.trim();
+      const lngRaw = document.getElementById('store-lng-input').value.trim();
       const payload = {
         name: document.getElementById('store-name-input').value.trim(),
         category: document.getElementById('store-category-input').value.trim(),
         address: document.getElementById('store-address-input').value.trim(),
         sample_distance_km: Number(document.getElementById('store-distance-input').value),
-        image_url: document.getElementById('store-image-select').value
+        image_url: document.getElementById('store-image-select').value,
+        lat: latRaw === '' ? null : Number(latRaw),
+        lng: lngRaw === '' ? null : Number(lngRaw)
       };
 
       if (!payload.name || !payload.category || !payload.address || !Number.isFinite(payload.sample_distance_km) || payload.sample_distance_km < 0) {
         showFeedback('store-feedback', 'error', 'Fill in store name, category, address, and a valid distance.');
         return;
       }
+      if ((payload.lat !== null && (!Number.isFinite(payload.lat) || payload.lat < -90 || payload.lat > 90)) ||
+          (payload.lng !== null && (!Number.isFinite(payload.lng) || payload.lng < -180 || payload.lng > 180))) {
+        showFeedback('store-feedback', 'error', 'Enter valid Latitude (-90 to 90) and Longitude (-180 to 180).');
+        return;
+      }
 
       const btn = document.getElementById('store-save-btn');
       btn.disabled = true;
       try {
-        if (editId) {
-          const { error } = await authCtx.supabase.from('stores').update(payload).eq('id', editId);
-          if (error) throw error;
-          showFeedback('store-feedback', 'success', 'Store updated.');
-        } else {
-          const { error } = await authCtx.supabase.from('stores').insert({ ...payload, is_active: true });
-          if (error) throw error;
-          showFeedback('store-feedback', 'success', 'New store added.');
+        const writeStore = async (data) => (
+          editId
+            ? authCtx.supabase.from('stores').update(data).eq('id', editId)
+            : authCtx.supabase.from('stores').insert({ ...data, is_active: true })
+        );
+        let { error } = await writeStore(payload);
+        // Backwards compatible fallback if migration 003 (lat/lng) has not been run yet
+        if (error && /lat|lng|column/i.test(error.message || '')) {
+          const fallbackPayload = { ...payload };
+          delete fallbackPayload.lat;
+          delete fallbackPayload.lng;
+          ({ error } = await writeStore(fallbackPayload));
         }
+        if (error) throw error;
+        showFeedback('store-feedback', 'success', editId ? 'Store updated.' : 'New store added.');
         resetStoreForm();
         await refreshData();
       } catch (err) {

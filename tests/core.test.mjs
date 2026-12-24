@@ -9,7 +9,8 @@ import {
   escapeHtml,
   validateQrFile,
   validateReceiptInput,
-  sanitizeNextPage
+  sanitizeNextPage,
+  parseMapLocation
 } from '../js/core.js';
 
 // Fee calculation: standard example from project brief
@@ -92,5 +93,33 @@ assert.equal(sanitizeNextPage('my-jobs.html'), 'my-jobs.html');
 assert.equal(sanitizeNextPage('admin.html'), 'admin.html');
 assert.equal(sanitizeNextPage('https://evil.example'), 'orders.html');
 assert.equal(sanitizeNextPage('//evil.example'), 'orders.html');
+
+// Google Maps link and coordinate parsing
+const pinUrl = parseMapLocation('https://www.google.com/maps/place/99+Speedmart/@1.8600,103.0700,17z/data=!3m1!4b1!8m2!3d1.864812!4d103.073541');
+assert.equal(pinUrl.ok, true);
+assert.equal(pinUrl.lat, 1.864812);
+assert.equal(pinUrl.lng, 103.073541);
+
+const atUrl = parseMapLocation('https://www.google.com/maps/place/Mini+Mart/@1.8586,103.0846,16z');
+assert.equal(atUrl.ok, true);
+assert.equal(atUrl.lat, 1.8586);
+assert.equal(atUrl.lng, 103.0846);
+
+const qUrl = parseMapLocation('https://maps.google.com/?q=1.8562,103.0861');
+assert.equal(qUrl.ok, true);
+assert.equal(qUrl.lat, 1.8562);
+assert.equal(qUrl.lng, 103.0861);
+
+const plain = parseMapLocation('1.8599, 103.0853');
+assert.equal(plain.ok, true);
+assert.equal(plain.lat, 1.8599);
+assert.equal(plain.lng, 103.0853);
+
+const shortUrl = parseMapLocation('https://maps.app.goo.gl/abc123');
+assert.equal(shortUrl.ok, false);
+assert.match(shortUrl.error, /Short Google Maps links/i);
+
+assert.equal(parseMapLocation('999, 103.0').ok, false);
+assert.equal(parseMapLocation('not a map link').ok, false);
 
 console.log('ALL_CORE_TESTS_PASSED');

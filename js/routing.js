@@ -93,7 +93,7 @@ export async function renderRouteMap(containerEl, storeName, collegeName, route)
     if (!entry) {
       containerEl.innerHTML = '';
       const map = L.map(containerEl, {
-        zoomControl: false,
+        zoomControl: true,
         attributionControl: true,
         scrollWheelZoom: false
       });
@@ -102,7 +102,27 @@ export async function renderRouteMap(containerEl, storeName, collegeName, route)
         maxZoom: 18
       }).addTo(map);
       const layer = L.layerGroup().addTo(map);
-      entry = { map, layer };
+      entry = { map, layer, lastBounds: null };
+
+      const ResetControl = L.Control.extend({
+        options: { position: 'topright' },
+        onAdd() {
+          const btn = L.DomUtil.create('button', 'route-reset-btn');
+          btn.type = 'button';
+          btn.textContent = 'Reset';
+          btn.setAttribute('aria-label', 'Reset route view');
+          L.DomEvent.disableClickPropagation(btn);
+          L.DomEvent.on(btn, 'click', (e) => {
+            L.DomEvent.preventDefault(e);
+            if (entry.lastBounds) {
+              entry.map.fitBounds(entry.lastBounds, { padding: [20, 20] });
+            }
+          });
+          return btn;
+        }
+      });
+      new ResetControl().addTo(map);
+
       mapInstances.set(containerEl, entry);
     }
 
@@ -124,6 +144,7 @@ export async function renderRouteMap(containerEl, storeName, collegeName, route)
       .bindTooltip(collegeName)
       .addTo(entry.layer);
 
+    entry.lastBounds = boundsPoints;
     entry.map.fitBounds(boundsPoints, { padding: [20, 20] });
     setTimeout(() => entry.map.invalidateSize(), 120);
   } catch {
