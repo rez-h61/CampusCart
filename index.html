@@ -4,8 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CampusCart | Student Personal Shopper System</title>
+  <meta name="description" content="Request a fellow student shopper to buy and deliver daily essentials to your college with transparent road-distance shopping fees.">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#BE123C">
+  <link rel="apple-touch-icon" href="assets/images/icon-192.png">
   <link rel="icon" type="image/svg+xml" href="assets/images/campuscart-mark.svg">
-  <meta name="description" content="Request a fellow student shopper to buy and deliver daily essentials to your college with transparent shopping fees.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -19,34 +22,71 @@
     <div class="container">
       <div id="setup-banner-slot"></div>
 
-      <section class="hero" aria-labelledby="hero-title">
-        <h1 id="hero-title">What do you need bought today?</h1>
-        <p class="hero-subtitle">Ask a fellow student shopper to buy and deliver essentials to your college. Shopping-request service with no live store stock.</p>
+      <section class="hero-split" aria-labelledby="hero-title">
+        <div class="hero-body">
+          <h1 id="hero-title">What do you <span class="text-accent">need bought today?</span></h1>
+          <p class="hero-subtitle">Ask a fellow student shopper to buy and deliver essentials to your college. Shopping-request service with no live store stock.</p>
+          <p id="hero-delivering-note" class="hero-location-note">Delivering to Kolej Kediaman Tun Dr. Ismail</p>
 
-        <form id="quick-request-form" class="hero-controls">
-          <div class="college-row">
-            <label for="hero-college">Deliver to:</label>
-            <select id="hero-college" class="college-select"></select>
-          </div>
-          <div class="quick-request-bar">
+          <form id="quick-request-form" class="hero-search-row">
             <label for="hero-item-input" class="sr-only">First item you need bought</label>
-            <input id="hero-item-input" type="text" maxlength="120" placeholder="e.g. Gardenia bread, milk">
+            <input id="hero-item-input" class="hero-input" type="text" maxlength="120" placeholder="e.g. Gardenia bread, milk">
+            <label for="hero-college" class="sr-only">Delivery college residence</label>
+            <select id="hero-college" class="hero-college-select"></select>
             <button type="submit" class="btn btn-primary">Create Request</button>
-          </div>
-        </form>
+          </form>
+
+          <ul class="hero-facts" aria-label="Service highlights">
+            <li>Fixed fee before submit</li>
+            <li>No per-item surcharge</li>
+            <li id="hero-base-fee-fact">RM 4.00 base service fee</li>
+          </ul>
+        </div>
+
+        <div class="hero-media">
+          <img src="assets/images/hero-campus.jpg" alt="Student walking along a sunlit campus walkway carrying two brown paper grocery bags" width="840" height="560" fetchpriority="high">
+        </div>
       </section>
 
-      <div class="category-strip" role="group" aria-label="Starter item categories">
-        <button type="button" class="category-chip" data-starter="Chicken, approx. 1 kg">Groceries</button>
-        <button type="button" class="category-chip" data-starter="Full-cream milk, 1 carton">Snacks &amp; Drinks</button>
-        <button type="button" class="category-chip" data-starter="A4 foolscap paper, 1 pack">Stationery</button>
-        <button type="button" class="category-chip" data-starter="Toothpaste, 1 tube">Personal Care</button>
-      </div>
+      <section class="home-section" aria-labelledby="categories-heading">
+        <h2 id="categories-heading" class="section-heading">What can we get for you?</h2>
+        <p class="section-note">Tap a category to prefill an example item in your request bar.</p>
+        <div class="category-photo-grid">
+          <button type="button" class="category-photo-card" data-starter="Chicken, approx. 1 kg">
+            <img src="assets/images/cat-groceries.jpg" alt="Fresh sliced bread, milk carton, eggs, and bananas" width="520" height="325" loading="lazy">
+            <span class="category-photo-overlay">
+              <span class="category-photo-tag">Fresh &amp; Staples</span>
+              <span class="category-photo-title">Groceries</span>
+            </span>
+          </button>
+          <button type="button" class="category-photo-card" data-starter="Full-cream milk, 1 carton">
+            <img src="assets/images/cat-snacks.jpg" alt="Iced tea, iced coffee, green tea bottle, and campus snacks" width="520" height="325" loading="lazy">
+            <span class="category-photo-overlay">
+              <span class="category-photo-tag">Quick Bites</span>
+              <span class="category-photo-title">Snacks &amp; Drinks</span>
+            </span>
+          </button>
+          <button type="button" class="category-photo-card" data-starter="A4 foolscap paper, 1 pack">
+            <img src="assets/images/cat-stationery.jpg" alt="Spiral notebook, gel pens, highlighters, and wooden ruler on a desk" width="520" height="325" loading="lazy">
+            <span class="category-photo-overlay">
+              <span class="category-photo-tag">Study Supplies</span>
+              <span class="category-photo-title">Stationery</span>
+            </span>
+          </button>
+          <button type="button" class="category-photo-card" data-starter="Toothpaste, 1 tube">
+            <img src="assets/images/cat-personalcare.jpg" alt="Everyday personal care pump bottles, toothbrush, and folded towels" width="520" height="325" loading="lazy">
+            <span class="category-photo-overlay">
+              <span class="category-photo-tag">Daily Care</span>
+              <span class="category-photo-title">Personal Care</span>
+            </span>
+          </button>
+        </div>
+      </section>
 
-      <section class="home-grid" aria-label="Stores and fee estimate">
+      <section class="home-section home-grid" aria-label="Stores and fee estimate">
         <div>
           <h2 class="section-heading">Preferred Nearby Stores</h2>
-          <p class="section-note">Select a store to update the sample shopping fee estimate.</p>
+          <p class="section-note">Select a store to calculate its road-distance route and shopping fee estimate.</p>
           <div id="store-list-container" class="store-list" aria-live="polite">
             <div class="state-box">
               <h3>Loading stores</h3>
@@ -58,9 +98,12 @@
         <aside class="card fee-card sticky-panel" aria-labelledby="fee-heading">
           <h2 id="fee-heading">Shopping Fee Estimate</h2>
           <p id="fee-target" class="fee-target">Select a store and delivery college.</p>
+          <div id="home-route-map" class="route-map-box" aria-label="Road route preview map">
+            <div class="route-map-fallback">Loading route preview...</div>
+          </div>
           <dl class="fee-rows">
             <div class="fee-row">
-              <dt id="fee-distance-label">Sample road distance</dt>
+              <dt id="fee-distance-label">Road distance</dt>
               <dd id="fee-distance-value">0.0 km</dd>
             </div>
             <div class="fee-row">
@@ -77,39 +120,54 @@
             <span id="fee-total-value" class="fee-total-value">RM 0.00</span>
           </div>
           <p class="fee-disclaimer">Item costs are not included here. Your shopper records actual item prices with receipt evidence after purchase.</p>
-          <a id="fee-start-link" href="create-order.html" class="btn btn-cobalt w-full">Start Request With This Store</a>
+          <a id="fee-start-link" href="create-order.html" class="btn btn-primary w-full">Proceed to Request</a>
         </aside>
       </section>
 
       <section class="flow-section" aria-labelledby="flow-heading">
-        <h2 id="flow-heading" class="section-heading">How CampusCart works</h2>
-        <ol class="flow-list">
-          <li class="flow-item">
+        <div class="walkthrough-header">
+          <div>
+            <h2 id="flow-heading" class="section-heading">How CampusCart works</h2>
+            <p class="section-note" style="margin:0;">Interactive step-by-step walkthrough of a student shopping request.</p>
+          </div>
+          <button type="button" id="walkthrough-toggle" class="btn btn-secondary btn-sm" aria-pressed="false">Play Walkthrough</button>
+        </div>
+
+        <div class="walkthrough-track" aria-hidden="true">
+          <div id="walkthrough-fill" class="walkthrough-fill"></div>
+        </div>
+
+        <div class="walkthrough-grid" role="group" aria-label="Walkthrough steps">
+          <button type="button" class="walkthrough-step" data-step="0" aria-pressed="true">
             <span class="flow-step-num">Step 1</span>
             <h3>Submit your list</h3>
-            <p>Choose your college, pick a store, review the fixed shopping fee, and write items by quantity.</p>
-          </li>
-          <li class="flow-item">
+            <p>Pick your college and store, review the fixed shopping fee, and write items by quantity.</p>
+          </button>
+          <button type="button" class="walkthrough-step" data-step="1" aria-pressed="false">
             <span class="flow-step-num">Step 2</span>
             <h3>Shopper buys items</h3>
-            <p>One student shopper accepts your request, purchases your items, and uploads receipt evidence.</p>
-          </li>
-          <li class="flow-item">
+            <p>One student shopper accepts the job, purchases items, and uploads receipt evidence.</p>
+          </button>
+          <button type="button" class="walkthrough-step" data-step="2" aria-pressed="false">
             <span class="flow-step-num">Step 3</span>
             <h3>Pay via shopper QR</h3>
-            <p>Scan your assigned shopper's bank QR for the actual item cost plus the agreed shopping fee.</p>
-          </li>
-          <li class="flow-item">
+            <p>Scan your assigned shopper's bank QR for actual item cost plus the agreed shopping fee.</p>
+          </button>
+          <button type="button" class="walkthrough-step" data-step="3" aria-pressed="false">
             <span class="flow-step-num">Step 4</span>
             <h3>Confirm handover</h3>
-            <p>Your shopper confirms payment, delivers your order, and you mark it completed once received.</p>
-          </li>
-        </ol>
+            <p>Your shopper confirms payment, delivers the items, and you mark the order completed.</p>
+          </button>
+        </div>
+
+        <div id="walkthrough-detail" class="walkthrough-detail" aria-live="polite">
+          Step 1 of 4: Choose your delivery college, select one preferred store, and add items by quantity (for example: Chicken, approx. 1 kg). You can cancel freely while the order is Pending.
+        </div>
 
         <div class="shopper-callout">
           <div>
             <h2>Want to earn as a Personal Shopper?</h2>
-            <p>Every student starts as a Customer. Activate Shopper mode anytime inside your account with one bank QR code, while still keeping the ability to place your own orders.</p>
+            <p>Every student starts as a Customer. Activate Shopper mode anytime inside your account with one bank QR code, while keeping full access to place your own orders.</p>
           </div>
           <a id="shopper-cta-link" href="register.html" class="btn btn-primary">Become a Shopper</a>
         </div>

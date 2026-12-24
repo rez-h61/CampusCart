@@ -78,3 +78,8 @@ Selepas `001_initial_schema.sql` berjaya:
   where id = (select id from auth.users where email = 'ai250163@student.uthm.edu.my');
   ```
   Lepas tu refresh website -> menu **Admin** (`admin.html`) akan muncul di bahagian atas dan dalam `orders.html#account`.
+
+## Langkah 10: Aktifkan Jarak Jalan OSRM (`003_road_distance_and_coords.sql`)
+1. Buka **SQL Editor** -> **New query** di Supabase.
+2. Copy dan paste semua isi fail `supabase/migrations/003_road_distance_and_coords.sql`, kemudian tekan **Run**.
+3. Skrip ini menambah koordinat `lat`/`lng` anggaran UTHM Parit Raja pada kedai sedia ada dan membolehkan fungsi `create_order_with_items` menyimpan jarak jalan sebenar dari **OSRM** (had keselamatan 0.1 hingga 30 km).

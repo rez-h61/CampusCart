@@ -1,7 +1,34 @@
 import { isSupabaseConfigured } from './config.js';
 import { getCurrentUser, getCurrentProfile, signOut } from './supabase-client.js';
 
+let deferredInstallPrompt = null;
+let swRegistered = false;
+
+function setupPwaHooks() {
+  if (!swRegistered && 'serviceWorker' in navigator) {
+    swRegistered = true;
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
+  if (!window.__ccInstallListenerAttached) {
+    window.__ccInstallListenerAttached = true;
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      const btn = document.getElementById('nav-install-btn');
+      if (btn) btn.classList.remove('hidden');
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('nav-install-btn');
+      if (btn) btn.classList.add('hidden');
+    });
+  }
+}
+
 export async function initNav(activeKey) {
+  setupPwaHooks();
+
   const headerSlot = document.getElementById('site-header');
   const bottomSlot = document.getElementById('bottom-nav');
   const bannerSlot = document.getElementById('setup-banner-slot');
@@ -12,10 +39,13 @@ export async function initNav(activeKey) {
   const isAdmin = profile?.role === 'admin';
 
   if (headerSlot) {
+    const installBtn = `<button type="button" id="nav-install-btn" class="btn btn-secondary btn-sm desktop-only-action${deferredInstallPrompt ? '' : ' hidden'}">Install App</button>`;
     const authControls = user
-      ? `<a href="orders.html#account" class="btn btn-secondary btn-sm desktop-only-action"${activeKey === 'account' ? ' aria-current="page"' : ''}>Account</a>
+      ? `${installBtn}
+         <a href="orders.html#account" class="btn btn-secondary btn-sm desktop-only-action"${activeKey === 'account' ? ' aria-current="page"' : ''}>Account</a>
          <button type="button" id="nav-signout-btn" class="btn btn-cobalt btn-sm">Sign Out</button>`
-      : `<a href="login.html" class="btn btn-secondary btn-sm"${activeKey === 'login' ? ' aria-current="page"' : ''}>Sign In</a>
+      : `${installBtn}
+         <a href="login.html" class="btn btn-secondary btn-sm"${activeKey === 'login' ? ' aria-current="page"' : ''}>Sign In</a>
          <a href="register.html" class="btn btn-cobalt btn-sm desktop-only-action"${activeKey === 'register' ? ' aria-current="page"' : ''}>Join CampusCart</a>`;
 
     const shopperLinks = isShopper
@@ -28,10 +58,13 @@ export async function initNav(activeKey) {
 
     headerSlot.innerHTML = `
       <div class="container header-inner">
-        <a href="index.html" class="brand-link">
-          <img src="assets/images/campuscart-mark.svg" alt="" width="32" height="32">
-          <span>Campus<span class="brand-accent">Cart</span></span>
-        </a>
+        <div class="brand-group">
+          <a href="index.html" class="brand-link">
+            <img src="assets/images/campuscart-mark.svg" alt="" width="32" height="32">
+            <span>Campus<span class="brand-accent">Cart</span></span>
+          </a>
+          <span class="brand-tag desktop-only-tag">Student-to-Student</span>
+        </div>
         <nav class="top-nav" aria-label="Main navigation">
           <a href="index.html"${activeKey === 'home' ? ' aria-current="page"' : ''}>Home</a>
           <a href="create-order.html"${activeKey === 'request' ? ' aria-current="page"' : ''}>Create Request</a>
@@ -42,6 +75,17 @@ export async function initNav(activeKey) {
         <div class="header-actions">${authControls}</div>
       </div>
     `;
+
+    const installEl = document.getElementById('nav-install-btn');
+    if (installEl) {
+      installEl.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice.catch(() => {});
+        deferredInstallPrompt = null;
+        installEl.classList.add('hidden');
+      });
+    }
 
     const signOutBtn = document.getElementById('nav-signout-btn');
     if (signOutBtn) {

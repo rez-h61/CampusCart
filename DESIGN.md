@@ -1,31 +1,32 @@
 # CampusCart Design Direction
 
-Reading this as: Campus personal-shopper request web app for university students, in a crisp Modern Utility style based on the user's reference (`media_1798019580739_14207236.jpg`), dial ENERGY 2 / RHYTHM 2 / MOTION 1.
+Reading this as: Warm campus personal-shopper request web app for university students, in a friendly editorial utility style based on the user's reference (`media_1798081402329_9caede81.jpg`), dial ENERGY 2 / RHYTHM 2 / MOTION 2.
 
 ## Color Palette (WCAG AA Verified)
 
 | Token | Hex | Role | Verified Contrast |
 | --- | --- | --- | --- |
-| `--bg-canvas` | `#F8FAFC` | Page canvas | Body `#0E1E38` is 15.91:1; muted `#475569` is 7.24:1 |
-| `--bg-surface` | `#FFFFFF` | Cards, forms, top bar | Body `#0E1E38` is 16.65:1; muted `#475569` is 7.58:1 |
-| `--ink-primary` | `#0E1E38` | Headings, body text, solid hero banner | Text `#E2E8F0` on `#0E1E38` is 13.50:1; `#CBD5E1` is 11.21:1 |
-| `--ink-muted` | `#475569` | Secondary labels, helper text | 7.58:1 on `#FFFFFF`, 7.24:1 on `#F8FAFC` |
-| `--brand-cobalt` | `#1E56FD` | Secondary actions, links, active nav, focus ring | White `#FFFFFF` text on `#1E56FD` is 5.52:1 |
-| `--accent-coral` | `#C93B1B` | Primary CTA (`Create Request`) and hover `#B83214` | White `#FFFFFF` text is 5.09:1 (`#B83214` is 5.99:1) |
-| `--border-subtle` | `#CBD5E1` | Card dividers and layout borders | Soft visual grouping |
-| `--border-control` | `#94A3B8` | Input, select, and textarea boundaries | Clear non-text edge separation |
-| `--status-warn-bg` / `--status-warn-ink` | `#FFEDD5` / `#9A3412` | Pending and Shopping status badges | 6.38:1 |
-| `--status-ok-bg` / `--status-ok-ink` | `#DCFCE7` / `#166534` | Completed and Paid status badges | 6.49:1 |
+| `--bg-canvas` | `#FAF7F2` | Warm cream page canvas | Ink `#18181B` is 16.58:1; muted `#52525B` is 7.23:1 |
+| `--bg-surface` | `#FFFFFF` | Hero card, store cards, forms, header | Ink `#18181B` is 17.72:1; muted `#52525B` is 7.73:1 |
+| `--bg-muted` | `#F3EFE8` | Subtle surfaces, table headers, disclaimers | High readability on warm neutral |
+| `--ink-primary` | `#18181B` | Headings, body text, strong emphasis | 16.58:1 on `#FAF7F2`, 17.72:1 on `#FFFFFF` |
+| `--ink-muted` | `#52525B` | Secondary labels and helper text | 7.23:1 on `#FAF7F2`, 7.73:1 on `#FFFFFF` |
+| `--brand-crimson` | `#BE123C` | Primary CTA, headline accent, active borders, map route | White text 6.29:1; on `#FFFFFF` 6.29:1; on `#FAF7F2` 5.88:1 |
+| `--brand-crimson-dark` | `#9F1239` | Button hover and crimson badge text | White text 8.02:1; on `#FFE4E6` 6.68:1 |
+| `--brand-crimson-tint` | `#FFE4E6` | Active nav, selected store tint | `#9F1239` text is 6.68:1 |
+| `--border-subtle` | `#E5DFD5` | Warm hairline card borders | Soft structural separation |
+| `--border-control` | `#78716C` | Form inputs, selects, buttons | Strong non-text control edge |
+| `--status-ok-bg` / `--status-ok-ink` | `#DCFCE7` / `#166534` | Completed, Paid, Shopper Active | 6.49:1 |
+| `--status-warn-bg` / `--status-warn-ink` | `#FFEDD5` / `#9A3412` | Pending, Shopping, CustomerMarkedPaid | 6.38:1 |
 | `--status-err-bg` / `--status-err-ink` | `#FEE2E2` / `#991B1B` | Cancelled and Error state boxes | 6.80:1 |
+| `--status-info-bg` / `--status-info-ink` | `#EFF6FF` / `#1E3A8A` | Info pills and setup notice | 9.52:1 |
 
 ## Visual Decisions (R-31 One-Line Reasons)
 
-- **Solid Deep Navy hero (`#0E1E38`) instead of blue-purple gradient:** Preserves the reference's strong header contrast (>11:1 everywhere on the hero) while avoiding generic blue-to-violet gradient styling (R-01, R-25).
-- **Accessible Coral (`#C93B1B`) instead of `#FF5A36` for white-text buttons:** Raw `#FF5A36` with white text fails normal text contrast (3.10:1); `#C93B1B` keeps the warm coral accent from the reference while passing WCAG AA at 5.09:1 (R-25).
-- **Plus Jakarta Sans with `tabular-nums` for RM values:** Matches the geometric friendliness of the reference and aligns currency decimals cleanly in fee breakdowns (R-06).
-- **Restrained radius scale (`8px` controls, `14px` cards, `18px` hero):** Separates inputs, cards, and the hero by shape instead of making every element a pill (R-11).
-- **Flat cards with subtle borders and selective shadow on the Fee Estimate card:** Marks the live fee breakdown as the primary decision card without floating every element on the page (R-12).
-- **Custom geometric SVG mark and storefront thumbnails:** Replaces stock icons/emojis with explicit-dimension local SVGs tailored to campus stores (R-04, R-22, R-40).
-- **Three responsive layout states (`<640px`, `640px-960px`, `>960px`):** Gives phones a thumb-friendly bottom navigation bar, tablets balanced spacing, and desktops the two-column store + fee layout (R-03).
-- **MOTION 1 (hover, focus, and button active states only):** Keeps the student request flow fast and calm while respecting `prefers-reduced-motion` (R-19, R-39).
-- **Zero unverified claims:** No fake star ratings, no fake stock counts, no fake "Open now" badges, no invented statistics, and clear "Sample distance" labels until a live routing provider is connected (R-17, R-18, R-36, R-38).
+- **Warm cream canvas (`#FAF7F2`) with crisp white cards:** Matches the friendly student campus reference without looking sterile or corporate (R-01, R-29).
+- **Campus Crimson (`#BE123C`) as the single deliberate accent:** Gives CTAs, the headline accent, the OSRM route line, and active states clear focus while passing WCAG AA at 6.29:1 (R-25).
+- **Split hero card with real student photo (`hero-campus.jpg`):** Immediately communicates the student-to-student delivery concept above the fold without a generic blue-purple gradient (R-01, R-22, R-40).
+- **4 photo category cards with dark bottom scrims:** Turns starter hints into an inviting visual section and ensures white text over photos keeps high contrast (R-25, R-04).
+- **OSRM road-distance preview inside the fee estimate card:** Replaces static placeholder art with a real Leaflet + OpenStreetMap driving route between campus stores and residential colleges.
+- **Interactive animated 4-step walkthrough with Play/Pause:** Satisfies the accessible multimedia rubric while respecting `prefers-reduced-motion` (R-19, R-39).
+- **Honest omission of fabricated elements:** Excludes fake active shopper counts, fake delivery time guarantees, fake store star ratings, and fake recent-delivery feeds from the reference (R-17, R-18, R-36, R-38).

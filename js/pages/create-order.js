@@ -1,11 +1,14 @@
 import { COLLEGES, ITEM_UNITS, isSupabaseConfigured } from '../config.js';
 import { calculateShoppingFee, formatRM, validateOrderPayload, escapeHtml } from '../core.js';
 import { requireAuth, fetchStoresAndFees, getCurrentProfile } from '../supabase-client.js';
+import { getRoadRoute, renderRouteMap } from '../routing.js';
 import { initNav } from '../nav.js';
 
 let stores = [];
 let feeSettings = { base_fee: 4.0, rate_per_km: 0.8 };
 let rowCounter = 0;
+let activeRoute = null;
+let routeSeq = 0;
 
 function showFeedback(type, message) {
   const box = document.getElementById('order-feedback');
@@ -13,20 +16,29 @@ function showFeedback(type, message) {
   box.textContent = message;
 }
 
-function updateSummary() {
+async function updateSummary() {
   const storeSelect = document.getElementById('order-store');
   const college = document.getElementById('order-college').value;
   const store = stores.find((s) => String(s.id) === storeSelect.value);
   if (!store) return;
 
-  const fee = calculateShoppingFee(feeSettings.base_fee, store.sample_distance_km, feeSettings.rate_per_km);
+  const seq = ++routeSeq;
   document.getElementById('summary-target').textContent = `${store.name} to ${college}`;
-  document.getElementById('summary-distance-label').textContent = 'Sample road distance';
+  document.getElementById('summary-distance-value').textContent = 'Calculating...';
+
+  const route = await getRoadRoute(store, college);
+  if (seq !== routeSeq) return;
+  activeRoute = route;
+
+  const fee = calculateShoppingFee(feeSettings.base_fee, route.distanceKm, feeSettings.rate_per_km);
+  document.getElementById('summary-distance-label').textContent = route.source === 'osrm' ? 'Road distance (OSRM)' : 'Sample road distance (fallback)';
   document.getElementById('summary-distance-value').textContent = `${fee.distanceKm.toFixed(1)} km`;
   document.getElementById('summary-base-value').textContent = formatRM(fee.baseFee);
   document.getElementById('summary-rate-label').textContent = `Distance charge (${fee.distanceKm.toFixed(1)} km x ${formatRM(fee.ratePerKm)})`;
   document.getElementById('summary-distance-charge').textContent = formatRM(fee.distanceCharge);
   document.getElementById('summary-total-value').textContent = formatRM(fee.shoppingFee);
+
+  renderRouteMap(document.getElementById('summary-route-map'), store.name, college, route);
 }
 
 function refreshRowLabels() {
@@ -184,12 +196,21 @@ async function init() {
       submitBtn.textContent = 'Submitting request...';
 
       try {
-        const { data: result, error } = await auth.supabase.rpc('create_order_with_items', {
+        const rpcArgs = {
           p_store_id: payload.storeId,
           p_delivery_college: payload.deliveryCollege,
           p_delivery_notes: payload.deliveryNotes,
           p_items: payload.items
-        });
+        };
+        if (activeRoute?.source === 'osrm') {
+          rpcArgs.p_distance_km = activeRoute.distanceKm;
+        }
+        let { data: result, error } = await auth.supabase.rpc('create_order_with_items', rpcArgs);
+        // Backwards compatible fallback if migration 003 has not been run in Supabase yet
+        if (error && rpcArgs.p_distance_km !== undefined && /p_distance_km|could not find the function/i.test(error.message || '')) {
+          delete rpcArgs.p_distance_km;
+          ({ data: result, error } = await auth.supabase.rpc('create_order_with_items', rpcArgs));
+        }
         if (error) throw error;
         window.location.href = `orders.html?created=${encodeURIComponent(result.order_code)}`;
       } catch (err) {

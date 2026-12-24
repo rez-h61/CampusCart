@@ -67,18 +67,26 @@ export async function fetchStoresAndFees() {
   }
 
   const supabase = await getSupabase();
-  const [storesRes, feesRes] = await Promise.all([
-    supabase
+  let storesRes = await supabase
+    .from('stores')
+    .select('id, name, category, address, sample_distance_km, lat, lng, image_url')
+    .eq('is_active', true)
+    .order('name', { ascending: true });
+
+  // Graceful fallback if migration 003 (lat/lng columns) has not been run yet
+  if (storesRes.error && /lat|lng|column/i.test(storesRes.error.message || '')) {
+    storesRes = await supabase
       .from('stores')
       .select('id, name, category, address, sample_distance_km, image_url')
       .eq('is_active', true)
-      .order('name', { ascending: true }),
-    supabase
-      .from('fee_settings')
-      .select('base_fee, rate_per_km')
-      .eq('id', 1)
-      .single()
-  ]);
+      .order('name', { ascending: true });
+  }
+
+  const feesRes = await supabase
+    .from('fee_settings')
+    .select('base_fee, rate_per_km')
+    .eq('id', 1)
+    .single();
 
   if (storesRes.error) throw storesRes.error;
   if (feesRes.error) throw feesRes.error;

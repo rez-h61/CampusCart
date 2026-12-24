@@ -14,6 +14,23 @@ export const COLLEGES = [
   'Off-Campus (Parit Raja)'
 ];
 
+// Approximate UTHM Parit Raja coordinates used for OSRM road-distance routing
+export const COLLEGE_COORDS = {
+  'Kolej Kediaman Tun Dr. Ismail': { lat: 1.8624, lng: 103.0901 },
+  'Kolej Kediaman Tun Fatimah': { lat: 1.8636, lng: 103.0888 },
+  'Kolej Kediaman Tun Syed Nasir': { lat: 1.8615, lng: 103.0924 },
+  'Kolej Kediaman Perwira': { lat: 1.8685, lng: 103.0815 },
+  'Kolej Kediaman Bestari': { lat: 1.8662, lng: 103.0772 },
+  'Off-Campus (Parit Raja)': { lat: 1.8655, lng: 103.0748 }
+};
+
+export const STORE_FALLBACK_COORDS = {
+  'Mini Mart Siswa': { lat: 1.8586, lng: 103.0846 },
+  '99 Speedmart': { lat: 1.8648, lng: 103.0735 },
+  'Campus Stationery': { lat: 1.8562, lng: 103.0861 },
+  'Koperasi UTHM': { lat: 1.8599, lng: 103.0853 }
+};
+
 export const MALAYSIAN_BANKS = [
   'Maybank (MAE / DuitNow)',
   'CIMB Bank',
@@ -50,6 +67,8 @@ export const FALLBACK_STORES = [
     category: 'Campus Store',
     address: 'Jalan Universiti, Parit Raja',
     sample_distance_km: 2.40,
+    lat: 1.8586,
+    lng: 103.0846,
     image_url: 'assets/images/store-minimart.svg',
     isSample: true
   },
@@ -59,6 +78,8 @@ export const FALLBACK_STORES = [
     category: 'Off-Campus Grocery',
     address: 'Taman Universiti, Parit Raja',
     sample_distance_km: 5.00,
+    lat: 1.8648,
+    lng: 103.0735,
     image_url: 'assets/images/store-speedmart.svg',
     isSample: true
   },
@@ -68,6 +89,8 @@ export const FALLBACK_STORES = [
     category: 'Student Center',
     address: 'Student Activity Centre, UTHM',
     sample_distance_km: 1.20,
+    lat: 1.8562,
+    lng: 103.0861,
     image_url: 'assets/images/store-stationery.svg',
     isSample: true
   },
@@ -77,6 +100,8 @@ export const FALLBACK_STORES = [
     category: 'Campus Co-op',
     address: 'Blok G, UTHM Parit Raja',
     sample_distance_km: 1.50,
+    lat: 1.8599,
+    lng: 103.0853,
     image_url: 'assets/images/store-koperasi.svg',
     isSample: true
   }
