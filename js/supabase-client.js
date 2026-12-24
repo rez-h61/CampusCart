@@ -1,6 +1,8 @@
 import {
   SUPABASE_URL,
   SUPABASE_ANON_KEY,
+  COLLEGES,
+  COLLEGE_COORDS,
   FALLBACK_FEE_SETTINGS,
   FALLBACK_STORES,
   isSupabaseConfigured
@@ -100,4 +102,38 @@ export async function fetchStoresAndFees() {
     },
     source: 'supabase'
   };
+}
+
+function buildFallbackColleges() {
+  return COLLEGES.map((name, idx) => ({
+    id: `sample-college-${idx}`,
+    name,
+    lat: COLLEGE_COORDS[name]?.lat ?? null,
+    lng: COLLEGE_COORDS[name]?.lng ?? null,
+    is_active: true,
+    isSample: true
+  }));
+}
+
+export async function fetchColleges() {
+  if (!isSupabaseConfigured()) {
+    return { colleges: buildFallbackColleges(), source: 'sample' };
+  }
+
+  const supabase = await getSupabase();
+  const { data, error } = await supabase
+    .from('colleges')
+    .select('id, name, lat, lng, is_active')
+    .eq('is_active', true)
+    .order('name', { ascending: true });
+
+  // Graceful fallback if migration 004 (colleges table) has not been run yet
+  if (error) {
+    if (/colleges|does not exist|schema cache|relation/i.test(error.message || '')) {
+      return { colleges: buildFallbackColleges(), source: 'sample' };
+    }
+    throw error;
+  }
+
+  return { colleges: data || [], source: 'supabase' };
 }

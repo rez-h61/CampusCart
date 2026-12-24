@@ -14,10 +14,22 @@ function resolveStoreCoords(store) {
   return STORE_FALLBACK_COORDS[store?.name] || null;
 }
 
-export async function getRoadRoute(store, collegeName) {
+function resolveCollegeCoords(collegeInput) {
+  if (collegeInput && typeof collegeInput === 'object') {
+    const lat = Number(collegeInput.lat);
+    const lng = Number(collegeInput.lng);
+    if (Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0) {
+      return { lat, lng };
+    }
+    return COLLEGE_COORDS[collegeInput.name] || null;
+  }
+  return COLLEGE_COORDS[String(collegeInput || '')] || null;
+}
+
+export async function getRoadRoute(store, collegeInput) {
   const fallbackKm = Number(store?.sample_distance_km ?? 0);
   const storeCoords = resolveStoreCoords(store);
-  const collegeCoords = COLLEGE_COORDS[collegeName] || null;
+  const collegeCoords = resolveCollegeCoords(collegeInput);
 
   if (!storeCoords || !collegeCoords) {
     return { distanceKm: fallbackKm, geometry: null, source: 'sample', storeCoords, collegeCoords };

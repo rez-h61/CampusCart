@@ -1,6 +1,6 @@
-import { COLLEGES, isSupabaseConfigured } from '../config.js';
+import { isSupabaseConfigured } from '../config.js';
 import { calculateShoppingFee, formatRM, escapeHtml } from '../core.js';
-import { fetchStoresAndFees, getCurrentUser } from '../supabase-client.js';
+import { fetchStoresAndFees, fetchColleges, getCurrentUser } from '../supabase-client.js';
 import { getRoadRoute, renderRouteMap } from '../routing.js';
 import { initNav } from '../nav.js';
 
@@ -12,20 +12,32 @@ const WALKTHROUGH_NOTES = [
 ];
 
 let stores = [];
+let colleges = [];
 let feeSettings = { base_fee: 4.0, rate_per_km: 0.8, isSample: true };
 let selectedStore = null;
 let routeRequestSeq = 0;
 
 function populateColleges() {
   const select = document.getElementById('hero-college');
-  select.innerHTML = COLLEGES.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+  if (colleges.length === 0) {
+    select.innerHTML = '<option value="">No active colleges</option>';
+    select.disabled = true;
+    return;
+  }
+  select.disabled = false;
+  select.innerHTML = colleges.map((c) => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
   updateDeliveringNote();
+}
+
+function getSelectedCollegeObject() {
+  const name = document.getElementById('hero-college').value;
+  return colleges.find((c) => c.name === name) || name;
 }
 
 function updateDeliveringNote() {
   const college = document.getElementById('hero-college').value;
   const note = document.getElementById('hero-delivering-note');
-  if (note) note.textContent = `Delivering to ${college}`;
+  if (note) note.textContent = college ? `Delivering to ${college}` : 'No delivery college available yet';
 }
 
 async function updateFeeEstimate() {
@@ -56,7 +68,7 @@ async function updateFeeEstimate() {
   const params = new URLSearchParams({ college, store: selectedStore.id });
   startLink.href = `create-order.html?${params.toString()}`;
 
-  const route = await getRoadRoute(selectedStore, college);
+  const route = await getRoadRoute(selectedStore, getSelectedCollegeObject());
   if (seq !== routeRequestSeq) return;
 
   const fee = calculateShoppingFee(feeSettings.base_fee, route.distanceKm, feeSettings.rate_per_km);
@@ -164,7 +176,6 @@ function setupWalkthrough() {
 }
 
 async function init() {
-  populateColleges();
   setupWalkthrough();
   await initNav('home');
 
@@ -175,7 +186,12 @@ async function init() {
   }
 
   try {
-    const data = await fetchStoresAndFees();
+    const [data, collegeData] = await Promise.all([
+      fetchStoresAndFees(),
+      fetchColleges().catch(() => ({ colleges: [], source: 'error' }))
+    ]);
+    colleges = collegeData.colleges;
+    populateColleges();
     stores = data.stores;
     feeSettings = data.feeSettings;
     selectedStore = stores[0] || null;

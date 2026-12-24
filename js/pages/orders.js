@@ -1,10 +1,11 @@
-import { COLLEGES, MALAYSIAN_BANKS, isSupabaseConfigured } from '../config.js';
+import { MALAYSIAN_BANKS, isSupabaseConfigured } from '../config.js';
 import { formatRM, validateQrFile, escapeHtml } from '../core.js';
-import { requireAuth, getCurrentProfile } from '../supabase-client.js';
+import { requireAuth, getCurrentProfile, fetchColleges } from '../supabase-client.js';
 import { initNav } from '../nav.js';
 
 let authCtx = null;
 let currentProfile = null;
+let activeColleges = [];
 
 function orderBadgeClass(status) {
   if (status === 'Completed') return 'badge-ok';
@@ -160,9 +161,17 @@ async function renderAccount() {
   document.getElementById('prof-phone').value = currentProfile.phone || '';
 
   const collegeSelect = document.getElementById('prof-college');
-  collegeSelect.innerHTML = COLLEGES.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-  if (currentProfile.default_college && COLLEGES.includes(currentProfile.default_college)) {
-    collegeSelect.value = currentProfile.default_college;
+  const names = activeColleges.map((c) => c.name);
+  if (currentProfile.default_college && !names.includes(currentProfile.default_college)) {
+    names.push(currentProfile.default_college);
+  }
+  if (names.length === 0) {
+    collegeSelect.innerHTML = '<option value="">No active colleges</option>';
+  } else {
+    collegeSelect.innerHTML = names.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+    if (currentProfile.default_college && names.includes(currentProfile.default_college)) {
+      collegeSelect.value = currentProfile.default_college;
+    }
   }
 
   const bankSelect = document.getElementById('shopper-bank');
@@ -235,7 +244,12 @@ async function init() {
   }
 
   try {
-    currentProfile = await getCurrentProfile(authCtx.user.id);
+    const [profile, collegeData] = await Promise.all([
+      getCurrentProfile(authCtx.user.id),
+      fetchColleges().catch(() => ({ colleges: [] }))
+    ]);
+    currentProfile = profile;
+    activeColleges = collegeData.colleges || [];
     pageState.classList.add('hidden');
     content.classList.remove('hidden');
 

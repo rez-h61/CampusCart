@@ -5,6 +5,8 @@ import { initNav } from '../nav.js';
 
 let authCtx = null;
 let allStores = [];
+let allColleges = [];
+let collegesTableMissing = false;
 
 function showFeedback(id, type, message) {
   const el = document.getElementById(id);
@@ -51,18 +53,39 @@ function resetStoreForm() {
   document.getElementById('store-cancel-edit').classList.add('hidden');
 }
 
+function resetCollegeForm() {
+  document.getElementById('college-edit-id').value = '';
+  document.getElementById('college-form').reset();
+  document.getElementById('college-form-heading').textContent = 'Add new college / delivery location';
+  document.getElementById('college-save-btn').textContent = 'Add College';
+  document.getElementById('college-cancel-edit').classList.add('hidden');
+}
+
 async function refreshData() {
-  const [usersRes, storesRes, feesRes, ordersRes] = await Promise.all([
+  const [usersRes, storesRes, feesRes, ordersRes, collegesRes] = await Promise.all([
     authCtx.supabase.from('profiles').select('id, full_name, phone, default_college, role, is_shopper, is_active, created_at').order('created_at', { ascending: false }),
     authCtx.supabase.from('stores').select('*').order('name', { ascending: true }),
     authCtx.supabase.from('fee_settings').select('base_fee, rate_per_km').eq('id', 1).single(),
-    authCtx.supabase.from('orders').select('id, order_code, delivery_college, shopping_fee, actual_item_cost, order_status, payment_status, created_at, stores ( name )').order('created_at', { ascending: false }).limit(50)
+    authCtx.supabase.from('orders').select('id, order_code, delivery_college, shopping_fee, actual_item_cost, order_status, payment_status, created_at, stores ( name )').order('created_at', { ascending: false }).limit(50),
+    authCtx.supabase.from('colleges').select('*').order('name', { ascending: true })
   ]);
 
   if (usersRes.error) throw usersRes.error;
   if (storesRes.error) throw storesRes.error;
   if (feesRes.error) throw feesRes.error;
   if (ordersRes.error) throw ordersRes.error;
+
+  if (collegesRes.error) {
+    if (/colleges|does not exist|schema cache|relation/i.test(collegesRes.error.message || '')) {
+      collegesTableMissing = true;
+      allColleges = [];
+    } else {
+      throw collegesRes.error;
+    }
+  } else {
+    collegesTableMissing = false;
+    allColleges = collegesRes.data || [];
+  }
 
   const users = usersRes.data || [];
   allStores = storesRes.data || [];
@@ -77,8 +100,112 @@ async function refreshData() {
   document.getElementById('fee-rate-input').value = Number(feesRes.data.rate_per_km).toFixed(2);
 
   renderStoresTable();
+  renderCollegesTable();
   renderUsersTable(users);
   renderOrdersTable(orders);
+}
+
+function renderCollegesTable() {
+  const wrap = document.getElementById('colleges-table-wrap');
+  if (collegesTableMissing) {
+    wrap.innerHTML = '<div class="state-box"><h3>Migration required</h3><p>Run <code>supabase/migrations/004_colleges_table.sql</code> in Supabase SQL Editor to enable Admin college management.</p></div>';
+    return;
+  }
+  if (allColleges.length === 0) {
+    wrap.innerHTML = '<div class="state-box is-empty"><h3>No colleges yet</h3><p>Add your first residential college using the form above.</p></div>';
+    return;
+  }
+
+  wrap.innerHTML = `
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>College / location</th>
+          <th>Coordinates</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${allColleges.map((c) => {
+          const hasPin = c.lat !== null && c.lat !== undefined && c.lng !== null && c.lng !== undefined;
+          return `
+            <tr>
+              <td><strong>${escapeHtml(c.name)}</strong></td>
+              <td class="tabular">
+                ${hasPin ? `${Number(c.lat).toFixed(5)}, ${Number(c.lng).toFixed(5)}` : 'Not set'}
+                <div class="mt-sm">
+                  <span class="badge ${hasPin ? 'badge-ok' : 'badge-info'}">${hasPin ? 'Map pin set' : 'No pin'}</span>
+                </div>
+              </td>
+              <td><span class="badge ${c.is_active ? 'badge-ok' : 'badge-err'}">${c.is_active ? 'Active' : 'Inactive'}</span></td>
+              <td>
+                <div class="action-row">
+                  <button type="button" class="btn btn-secondary btn-sm edit-college-btn" data-id="${escapeHtml(c.id)}">Edit</button>
+                  <button type="button" class="btn btn-secondary btn-sm toggle-college-btn" data-id="${escapeHtml(c.id)}" data-active="${c.is_active ? 'true' : 'false'}">${c.is_active ? 'Deactivate' : 'Activate'}</button>
+                  <button type="button" class="btn btn-danger btn-sm delete-college-btn" data-id="${escapeHtml(c.id)}" data-name="${escapeHtml(c.name)}">Delete</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('')}
+      </tbody>
+    </table>
+  `;
+
+  wrap.querySelectorAll('.edit-college-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const college = allColleges.find((c) => c.id === btn.dataset.id);
+      if (!college) return;
+      document.getElementById('college-edit-id').value = college.id;
+      document.getElementById('college-name-input').value = college.name;
+      document.getElementById('college-map-link').value = '';
+      document.getElementById('college-lat-input').value = (college.lat !== null && college.lat !== undefined) ? String(college.lat) : '';
+      document.getElementById('college-lng-input').value = (college.lng !== null && college.lng !== undefined) ? String(college.lng) : '';
+      document.getElementById('college-form-heading').textContent = `Edit college: ${college.name}`;
+      document.getElementById('college-save-btn').textContent = 'Save Changes';
+      document.getElementById('college-cancel-edit').classList.remove('hidden');
+      document.getElementById('college-name-input').focus();
+    });
+  });
+
+  wrap.querySelectorAll('.toggle-college-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const nextActive = btn.dataset.active !== 'true';
+      btn.disabled = true;
+      try {
+        const { error } = await authCtx.supabase
+          .from('colleges')
+          .update({ is_active: nextActive })
+          .eq('id', btn.dataset.id);
+        if (error) throw error;
+        showFeedback('college-feedback', 'success', nextActive ? 'College activated.' : 'College deactivated.');
+        await refreshData();
+      } catch (err) {
+        btn.disabled = false;
+        showFeedback('college-feedback', 'error', err.message || 'Could not update college status.');
+      }
+    });
+  });
+
+  wrap.querySelectorAll('.delete-college-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      if (!window.confirm(`Delete college "${btn.dataset.name}"? Existing orders keep their saved college name snapshot.`)) return;
+      btn.disabled = true;
+      try {
+        const { error } = await authCtx.supabase
+          .from('colleges')
+          .delete()
+          .eq('id', btn.dataset.id);
+        if (error) throw error;
+        showFeedback('college-feedback', 'success', 'College deleted.');
+        await refreshData();
+      } catch (err) {
+        btn.disabled = false;
+        showFeedback('college-feedback', 'error', err.message || 'Could not delete college.');
+      }
+    });
+  });
 }
 
 function renderStoresTable() {
@@ -411,6 +538,66 @@ async function init() {
         await refreshData();
       } catch (err) {
         showFeedback('store-feedback', 'error', err.message || 'Could not save store.');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('college-cancel-edit').addEventListener('click', resetCollegeForm);
+
+    const collegeMapLink = document.getElementById('college-map-link');
+    const handleCollegeMapLink = () => {
+      const raw = collegeMapLink.value.trim();
+      if (!raw) return;
+      const parsed = parseMapLocation(raw);
+      if (parsed.ok) {
+        document.getElementById('college-lat-input').value = String(parsed.lat);
+        document.getElementById('college-lng-input').value = String(parsed.lng);
+        showFeedback('college-feedback', 'success', `Coordinates extracted: ${parsed.lat}, ${parsed.lng}`);
+      } else {
+        showFeedback('college-feedback', 'error', parsed.error);
+      }
+    };
+    collegeMapLink.addEventListener('change', handleCollegeMapLink);
+    collegeMapLink.addEventListener('input', handleCollegeMapLink);
+
+    document.getElementById('college-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (collegesTableMissing) {
+        showFeedback('college-feedback', 'error', 'Run supabase/migrations/004_colleges_table.sql in Supabase SQL Editor first.');
+        return;
+      }
+      const editId = document.getElementById('college-edit-id').value;
+      const latRaw = document.getElementById('college-lat-input').value.trim();
+      const lngRaw = document.getElementById('college-lng-input').value.trim();
+      const payload = {
+        name: document.getElementById('college-name-input').value.trim(),
+        lat: latRaw === '' ? null : Number(latRaw),
+        lng: lngRaw === '' ? null : Number(lngRaw)
+      };
+
+      if (!payload.name) {
+        showFeedback('college-feedback', 'error', 'Please enter a college or delivery location name.');
+        return;
+      }
+      if ((payload.lat !== null && (!Number.isFinite(payload.lat) || payload.lat < -90 || payload.lat > 90)) ||
+          (payload.lng !== null && (!Number.isFinite(payload.lng) || payload.lng < -180 || payload.lng > 180))) {
+        showFeedback('college-feedback', 'error', 'Enter valid Latitude (-90 to 90) and Longitude (-180 to 180).');
+        return;
+      }
+
+      const btn = document.getElementById('college-save-btn');
+      btn.disabled = true;
+      try {
+        const { error } = editId
+          ? await authCtx.supabase.from('colleges').update(payload).eq('id', editId)
+          : await authCtx.supabase.from('colleges').insert({ ...payload, is_active: true });
+        if (error) throw error;
+        showFeedback('college-feedback', 'success', editId ? 'College updated.' : 'New college added.');
+        resetCollegeForm();
+        await refreshData();
+      } catch (err) {
+        showFeedback('college-feedback', 'error', err.message || 'Could not save college.');
       } finally {
         btn.disabled = false;
       }

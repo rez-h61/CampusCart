@@ -54,6 +54,7 @@
         <div class="admin-tabs" role="tablist" aria-label="Admin sections">
           <button type="button" class="admin-tab" role="tab" id="tab-fees" aria-selected="true" aria-controls="panel-fees">Fee Settings</button>
           <button type="button" class="admin-tab" role="tab" id="tab-stores" aria-selected="false" aria-controls="panel-stores">Stores</button>
+          <button type="button" class="admin-tab" role="tab" id="tab-colleges" aria-selected="false" aria-controls="panel-colleges">Colleges</button>
           <button type="button" class="admin-tab" role="tab" id="tab-users" aria-selected="false" aria-controls="panel-users">Users</button>
           <button type="button" class="admin-tab" role="tab" id="tab-orders" aria-selected="false" aria-controls="panel-orders">Orders</button>
         </div>
@@ -131,6 +132,43 @@
           </div>
 
           <div id="stores-table-wrap" class="table-scroll"></div>
+        </section>
+
+        <section id="panel-colleges" role="tabpanel" aria-labelledby="tab-colleges" class="detail-stack hidden">
+          <div class="card">
+            <div class="order-card-top">
+              <h2 id="college-form-heading" class="section-heading" style="margin:0;">Add new college / delivery location</h2>
+              <button type="button" id="college-cancel-edit" class="btn btn-secondary btn-sm hidden">Cancel Edit</button>
+            </div>
+            <form id="college-form" class="form-grid mt-md" novalidate>
+              <input id="college-edit-id" type="hidden">
+              <div class="account-grid">
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label for="college-name-input">College / location name</label>
+                  <input id="college-name-input" class="input" type="text" required maxlength="120" placeholder="e.g. Kolej Kediaman Tun Dr. Ismail">
+                </div>
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label for="college-map-link">Google Maps link or coordinates (optional)</label>
+                  <input id="college-map-link" class="input" type="text" placeholder="Paste a full Google Maps URL or coordinates (e.g. 1.8624, 103.0901)">
+                  <span class="field-hint">Auto-fills Latitude and Longitude below for OSRM road-distance routing.</span>
+                </div>
+                <div class="field">
+                  <label for="college-lat-input">Latitude (optional)</label>
+                  <input id="college-lat-input" class="input tabular" type="number" min="-90" max="90" step="0.000001" placeholder="e.g. 1.862400">
+                </div>
+                <div class="field">
+                  <label for="college-lng-input">Longitude (optional)</label>
+                  <input id="college-lng-input" class="input tabular" type="number" min="-180" max="180" step="0.000001" placeholder="e.g. 103.090100">
+                </div>
+              </div>
+              <div id="college-feedback" role="alert" aria-live="polite" class="hidden"></div>
+              <div>
+                <button type="submit" id="college-save-btn" class="btn btn-primary">Add College</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="colleges-table-wrap" class="table-scroll"></div>
         </section>
 
         <section id="panel-users" role="tabpanel" aria-labelledby="tab-users" class="hidden">

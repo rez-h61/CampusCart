@@ -1,6 +1,6 @@
-import { COLLEGES, isSupabaseConfigured } from '../config.js';
+import { isSupabaseConfigured } from '../config.js';
 import { escapeHtml } from '../core.js';
-import { getSupabase } from '../supabase-client.js';
+import { getSupabase, fetchColleges } from '../supabase-client.js';
 import { initNav } from '../nav.js';
 
 function showFeedback(type, message) {
@@ -11,9 +11,22 @@ function showFeedback(type, message) {
 
 async function init() {
   const collegeSelect = document.getElementById('reg-college');
-  collegeSelect.innerHTML = COLLEGES.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+  collegeSelect.innerHTML = '<option value="">Loading colleges...</option>';
+  collegeSelect.disabled = true;
 
   await initNav('register');
+
+  try {
+    const { colleges } = await fetchColleges();
+    if (colleges.length === 0) {
+      collegeSelect.innerHTML = '<option value="">No active colleges available</option>';
+    } else {
+      collegeSelect.innerHTML = colleges.map((c) => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+      collegeSelect.disabled = false;
+    }
+  } catch {
+    collegeSelect.innerHTML = '<option value="">Could not load colleges</option>';
+  }
 
   const form = document.getElementById('register-form');
   const submitBtn = document.getElementById('register-submit');

@@ -1,10 +1,11 @@
-import { COLLEGES, ITEM_UNITS, isSupabaseConfigured } from '../config.js';
+import { ITEM_UNITS, isSupabaseConfigured } from '../config.js';
 import { calculateShoppingFee, formatRM, validateOrderPayload, escapeHtml } from '../core.js';
-import { requireAuth, fetchStoresAndFees, getCurrentProfile } from '../supabase-client.js';
+import { requireAuth, fetchStoresAndFees, fetchColleges, getCurrentProfile } from '../supabase-client.js';
 import { getRoadRoute, renderRouteMap } from '../routing.js';
 import { initNav } from '../nav.js';
 
 let stores = [];
+let colleges = [];
 let feeSettings = { base_fee: 4.0, rate_per_km: 0.8 };
 let rowCounter = 0;
 let activeRoute = null;
@@ -26,7 +27,8 @@ async function updateSummary() {
   document.getElementById('summary-target').textContent = `${store.name} to ${college}`;
   document.getElementById('summary-distance-value').textContent = 'Calculating...';
 
-  const route = await getRoadRoute(store, college);
+  const collegeObj = colleges.find((c) => c.name === college) || college;
+  const route = await getRoadRoute(store, collegeObj);
   if (seq !== routeSeq) return;
   activeRoute = route;
 
@@ -130,12 +132,14 @@ async function init() {
   if (!auth.user) return;
 
   try {
-    const [data, profile] = await Promise.all([
+    const [data, collegeData, profile] = await Promise.all([
       fetchStoresAndFees(),
+      fetchColleges(),
       getCurrentProfile(auth.user.id).catch(() => null)
     ]);
 
     stores = data.stores;
+    colleges = collegeData.colleges;
     feeSettings = data.feeSettings;
 
     if (stores.length === 0) {
@@ -147,11 +151,21 @@ async function init() {
       return;
     }
 
+    if (colleges.length === 0) {
+      pageState.className = 'state-box is-empty';
+      pageState.innerHTML = `
+        <h3>No active colleges found</h3>
+        <p>Ask an admin to add residential colleges in the Admin dashboard before creating a request.</p>
+      `;
+      return;
+    }
+
     const params = new URLSearchParams(window.location.search);
     const collegeSelect = document.getElementById('order-college');
-    collegeSelect.innerHTML = COLLEGES.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+    const collegeNames = colleges.map((c) => c.name);
+    collegeSelect.innerHTML = collegeNames.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
     const requestedCollege = params.get('college') || profile?.default_college;
-    if (requestedCollege && COLLEGES.includes(requestedCollege)) {
+    if (requestedCollege && collegeNames.includes(requestedCollege)) {
       collegeSelect.value = requestedCollege;
     }
 

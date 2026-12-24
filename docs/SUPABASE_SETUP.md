@@ -83,3 +83,8 @@ Selepas `001_initial_schema.sql` berjaya:
 1. Buka **SQL Editor** -> **New query** di Supabase.
 2. Copy dan paste semua isi fail `supabase/migrations/003_road_distance_and_coords.sql`, kemudian tekan **Run**.
 3. Skrip ini menambah koordinat `lat`/`lng` anggaran UTHM Parit Raja pada kedai sedia ada dan membolehkan fungsi `create_order_with_items` menyimpan jarak jalan sebenar dari **OSRM** (had keselamatan 0.1 hingga 30 km).
+
+## Langkah 11: Urus Kolej Kediaman Dari Admin (`004_colleges_table.sql`)
+1. Buka **SQL Editor** -> **New query** di Supabase.
+2. Copy dan paste semua isi fail `supabase/migrations/004_colleges_table.sql`, kemudian tekan **Run**.
+3. Skrip ini mencipta table `colleges` dengan 6 kolej asal UTHM. Selepas itu Admin boleh tambah, edit, nyahaktif, padam, dan paste link Google Maps kolej terus dari tab **Colleges** di `admin.html`.
