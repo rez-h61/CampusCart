@@ -28,6 +28,7 @@ Run in Supabase SQL Editor in order:
 2. `supabase/migrations/002_shopper_and_admin_rpcs.sql`
 3. `supabase/migrations/003_road_distance_and_coords.sql`
 4. `supabase/migrations/004_colleges_table.sql`
+5. `supabase/migrations/005_store_images_bucket.sql`
 
 Step-by-step setup and Admin promotion instructions live in `docs/SUPABASE_SETUP.md`.
 

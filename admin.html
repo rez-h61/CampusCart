@@ -102,13 +102,28 @@
                   <input id="store-distance-input" class="input tabular" type="number" min="0" step="0.1" required>
                 </div>
                 <div class="field">
-                  <label for="store-image-select">Store thumbnail image</label>
+                  <label for="store-image-select">Store thumbnail icon (preset)</label>
                   <select id="store-image-select" class="select">
-                    <option value="assets/images/store-minimart.svg">Campus Store icon</option>
-                    <option value="assets/images/store-speedmart.svg">Grocery Store icon</option>
-                    <option value="assets/images/store-stationery.svg">Stationery icon</option>
-                    <option value="assets/images/store-koperasi.svg">Co-op Store icon</option>
+                    <option value="assets/images/store-minimart.svg">Campus Store</option>
+                    <option value="assets/images/store-speedmart.svg">Grocery Store</option>
+                    <option value="assets/images/store-hypermarket.svg">Hypermarket</option>
+                    <option value="assets/images/store-convenience.svg">Convenience &amp; Snacks</option>
+                    <option value="assets/images/store-stationery.svg">Stationery &amp; Printing</option>
+                    <option value="assets/images/store-pharmacy.svg">Pharmacy &amp; Personal Care</option>
+                    <option value="assets/images/store-household.svg">Household &amp; Hardware</option>
+                    <option value="assets/images/store-koperasi.svg">Co-op Store</option>
                   </select>
+                </div>
+                <div class="field">
+                  <label for="store-image-file">Or upload custom store photo (PNG, JPG, WEBP, max 2 MB)</label>
+                  <input id="store-image-file" class="input" type="file" accept="image/png,image/jpeg,image/webp">
+                  <input id="store-current-image-url" type="hidden">
+                </div>
+                <div class="field" style="grid-column: 1 / -1;">
+                  <div style="display:flex; align-items:center; gap:0.75rem;">
+                    <img id="store-image-preview" src="assets/images/store-minimart.svg" alt="Selected store thumbnail preview" class="store-thumb-sm" width="72" height="54" style="width:72px; height:54px; border:1px solid var(--border-subtle);">
+                    <span id="store-image-preview-label" class="field-hint">Preview: preset icon selected.</span>
+                  </div>
                 </div>
                 <div class="field" style="grid-column: 1 / -1;">
                   <label for="store-map-link">Google Maps link or coordinates (optional)</label>

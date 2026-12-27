@@ -88,3 +88,9 @@ Selepas `001_initial_schema.sql` berjaya:
 1. Buka **SQL Editor** -> **New query** di Supabase.
 2. Copy dan paste semua isi fail `supabase/migrations/004_colleges_table.sql`, kemudian tekan **Run**.
 3. Skrip ini mencipta table `colleges` dengan 6 kolej asal UTHM. Selepas itu Admin boleh tambah, edit, nyahaktif, padam, dan paste link Google Maps kolej terus dari tab **Colleges** di `admin.html`.
+
+## Langkah 12: Upload Gambar Kedai Sendiri (`005_store_images_bucket.sql`)
+*(Pilihan sahaja: 8 ikon preset sudah terus berfungsi tanpa SQL ini.)*
+1. Buka **SQL Editor** -> **New query** di Supabase.
+2. Copy dan paste semua isi fail `supabase/migrations/005_store_images_bucket.sql`, kemudian tekan **Run**.
+3. Skrip ini mencipta bucket public `store-images` (had 2 MB, PNG/JPG/WEBP, hanya Admin boleh upload/edit/padam).

@@ -1,5 +1,5 @@
 import { isSupabaseConfigured } from '../config.js';
-import { formatRM, escapeHtml, parseMapLocation } from '../core.js';
+import { formatRM, escapeHtml, parseMapLocation, validateQrFile } from '../core.js';
 import { requireAuth, getCurrentProfile } from '../supabase-client.js';
 import { initNav } from '../nav.js';
 
@@ -7,6 +7,22 @@ let authCtx = null;
 let allStores = [];
 let allColleges = [];
 let collegesTableMissing = false;
+let storePreviewObjectUrl = null;
+let usePresetOverride = false;
+
+function revokeStorePreviewUrl() {
+  if (storePreviewObjectUrl) {
+    URL.revokeObjectURL(storePreviewObjectUrl);
+    storePreviewObjectUrl = null;
+  }
+}
+
+function updateStorePreview(src, label) {
+  const img = document.getElementById('store-image-preview');
+  const txt = document.getElementById('store-image-preview-label');
+  if (img && src) img.src = src;
+  if (txt && label) txt.textContent = label;
+}
 
 function showFeedback(id, type, message) {
   const el = document.getElementById(id);
@@ -46,11 +62,15 @@ function setupTabs() {
 }
 
 function resetStoreForm() {
+  revokeStorePreviewUrl();
+  usePresetOverride = false;
   document.getElementById('store-edit-id').value = '';
+  document.getElementById('store-current-image-url').value = '';
   document.getElementById('store-form').reset();
   document.getElementById('store-form-heading').textContent = 'Add new store';
   document.getElementById('store-save-btn').textContent = 'Add Store';
   document.getElementById('store-cancel-edit').classList.add('hidden');
+  updateStorePreview('assets/images/store-minimart.svg', 'Preview: preset icon selected.');
 }
 
 function resetCollegeForm() {
@@ -267,8 +287,20 @@ function renderStoresTable() {
       document.getElementById('store-name-input').value = store.name;
       document.getElementById('store-category-input').value = store.category;
       document.getElementById('store-address-input').value = store.address;
+      revokeStorePreviewUrl();
+      usePresetOverride = false;
       document.getElementById('store-distance-input').value = Number(store.sample_distance_km).toFixed(2);
-      document.getElementById('store-image-select').value = store.image_url || 'assets/images/store-minimart.svg';
+      const imageSelect = document.getElementById('store-image-select');
+      const currentUrl = store.image_url || 'assets/images/store-minimart.svg';
+      document.getElementById('store-current-image-url').value = currentUrl;
+      document.getElementById('store-image-file').value = '';
+      const hasPreset = [...imageSelect.options].some((opt) => opt.value === currentUrl);
+      if (hasPreset) {
+        imageSelect.value = currentUrl;
+        updateStorePreview(currentUrl, 'Preview: preset icon selected.');
+      } else {
+        updateStorePreview(currentUrl, 'Preview: custom uploaded photo (kept unless you replace it).');
+      }
       document.getElementById('store-map-link').value = '';
       document.getElementById('store-lat-input').value = (store.lat !== null && store.lat !== undefined) ? String(store.lat) : '';
       document.getElementById('store-lng-input').value = (store.lng !== null && store.lng !== undefined) ? String(store.lng) : '';
@@ -475,6 +507,32 @@ async function init() {
 
     document.getElementById('store-cancel-edit').addEventListener('click', resetStoreForm);
 
+    const storeImageSelect = document.getElementById('store-image-select');
+    const storeImageFile = document.getElementById('store-image-file');
+    storeImageSelect.addEventListener('change', () => {
+      revokeStorePreviewUrl();
+      storeImageFile.value = '';
+      usePresetOverride = true;
+      updateStorePreview(storeImageSelect.value, 'Preview: preset icon selected.');
+    });
+    storeImageFile.addEventListener('change', () => {
+      revokeStorePreviewUrl();
+      const file = storeImageFile.files?.[0] || null;
+      if (!file) {
+        const saved = document.getElementById('store-current-image-url').value;
+        updateStorePreview(saved || storeImageSelect.value, saved && !usePresetOverride ? 'Preview: current saved image.' : 'Preview: preset icon selected.');
+        return;
+      }
+      const check = validateQrFile(file);
+      if (!check.ok) {
+        showFeedback('store-feedback', 'error', check.error);
+        storeImageFile.value = '';
+        return;
+      }
+      storePreviewObjectUrl = URL.createObjectURL(file);
+      updateStorePreview(storePreviewObjectUrl, `Preview: ${file.name} (will upload on save).`);
+    });
+
     const mapLinkInput = document.getElementById('store-map-link');
     const handleMapLinkInput = () => {
       const raw = mapLinkInput.value.trim();
@@ -496,12 +554,15 @@ async function init() {
       const editId = document.getElementById('store-edit-id').value;
       const latRaw = document.getElementById('store-lat-input').value.trim();
       const lngRaw = document.getElementById('store-lng-input').value.trim();
+      const imageFile = document.getElementById('store-image-file').files?.[0] || null;
+      const currentImageUrl = document.getElementById('store-current-image-url').value;
+      const selectedPreset = document.getElementById('store-image-select').value;
       const payload = {
         name: document.getElementById('store-name-input').value.trim(),
         category: document.getElementById('store-category-input').value.trim(),
         address: document.getElementById('store-address-input').value.trim(),
         sample_distance_km: Number(document.getElementById('store-distance-input').value),
-        image_url: document.getElementById('store-image-select').value,
+        image_url: (editId && currentImageUrl && !usePresetOverride) ? currentImageUrl : selectedPreset,
         lat: latRaw === '' ? null : Number(latRaw),
         lng: lngRaw === '' ? null : Number(lngRaw)
       };
@@ -515,10 +576,30 @@ async function init() {
         showFeedback('store-feedback', 'error', 'Enter valid Latitude (-90 to 90) and Longitude (-180 to 180).');
         return;
       }
+      if (imageFile) {
+        const check = validateQrFile(imageFile);
+        if (!check.ok) {
+          showFeedback('store-feedback', 'error', check.error);
+          return;
+        }
+      }
 
       const btn = document.getElementById('store-save-btn');
       btn.disabled = true;
       try {
+        if (imageFile) {
+          const ext = imageFile.type === 'image/png' ? 'png' : imageFile.type === 'image/webp' ? 'webp' : 'jpg';
+          const slug = payload.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 32) || 'store';
+          const storagePath = `stores/${Date.now()}-${slug}.${ext}`;
+          const { error: uploadErr } = await authCtx.supabase.storage
+            .from('store-images')
+            .upload(storagePath, imageFile, { upsert: true, contentType: imageFile.type });
+          if (uploadErr) {
+            throw new Error(`Photo upload failed (${uploadErr.message}). Run supabase/migrations/005_store_images_bucket.sql first, or choose one of the 8 preset icons.`);
+          }
+          const { data: pubData } = authCtx.supabase.storage.from('store-images').getPublicUrl(storagePath);
+          payload.image_url = pubData.publicUrl;
+        }
         const writeStore = async (data) => (
           editId
             ? authCtx.supabase.from('stores').update(data).eq('id', editId)
