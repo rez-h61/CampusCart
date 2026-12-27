@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact &amp; Help | CampusCart</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#BE123C">
+  <link rel="apple-touch-icon" href="assets/images/icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="assets/images/campuscart-mark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main-content">
+    <div class="container">
+      <div id="setup-banner-slot"></div>
+
+      <div class="page-header">
+        <h1>Contact &amp; help</h1>
+        <p>Prepare a message for the CampusCart team (UTHM Group 14 prototype) or review common questions about orders and payments.</p>
+      </div>
+
+      <div class="account-grid">
+        <div class="card">
+          <h2 class="section-heading" style="margin-top:0;">Contact CampusCart Team</h2>
+          <p class="order-meta">This prototype has no automated ticket backend. Submit the form to draft your email or copy the formatted message.</p>
+
+          <form id="contact-form" class="form-grid mt-md" novalidate>
+            <div class="field">
+              <label for="contact-name">Your name</label>
+              <input id="contact-name" class="input" type="text" required maxlength="100" placeholder="Your name">
+            </div>
+            <div class="field">
+              <label for="contact-email">Student email</label>
+              <input id="contact-email" class="input" type="email" required placeholder="you@student.uthm.edu.my">
+            </div>
+            <div class="field">
+              <label for="contact-topic">Topic</label>
+              <select id="contact-topic" class="select">
+                <option value="Order Issue">Order Issue</option>
+                <option value="Shopper Question">Shopper Question</option>
+                <option value="Suggest a Store">Suggest a Store</option>
+                <option value="General Inquiry">General Inquiry</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="contact-message">Message</label>
+              <textarea id="contact-message" class="textarea" required maxlength="800" placeholder="Describe your order code, question, or store suggestion"></textarea>
+            </div>
+            <div id="contact-feedback" role="alert" aria-live="polite" class="hidden"></div>
+            <button type="submit" class="btn btn-primary">Prepare Message</button>
+          </form>
+
+          <div id="contact-result" class="detail-stack mt-md hidden">
+            <div class="state-box">
+              <h3>Ready to send</h3>
+              <p id="contact-preview-text" style="white-space:pre-line; margin-top:0.5rem;"></p>
+            </div>
+            <div class="action-row">
+              <a id="contact-mailto-link" href="mailto:ai250163@student.uthm.edu.my" class="btn btn-cobalt btn-sm">Open in Email App</a>
+              <button type="button" id="contact-copy-btn" class="btn btn-secondary btn-sm">Copy Message</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card detail-stack">
+          <h2 class="section-heading" style="margin-top:0;">Common questions</h2>
+
+          <details class="faq-item" open>
+            <summary>Why are item prices not included in the Shopping Fee?</summary>
+            <p class="inline-note">The Shopping Fee covers the shopper's service and road travel from the selected store to your college. Actual item prices vary in-store and are recorded with receipt evidence after purchase.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>What happens if an item is out of stock?</summary>
+            <p class="inline-note">The shopper follows the instruction you chose on each item: either skip it or suggest a replacement. You can approve or reject suggested replacements inside Order Details.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>How does Shopper QR payment work?</summary>
+            <p class="inline-note">Once the shopper saves the actual item cost and receipt, their saved bank QR becomes visible only to you on the order details page. After you transfer the total and click I Have Paid, the shopper verifies payment and marks it Paid before handover.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>When can I cancel a shopping request?</summary>
+            <p class="inline-note">Customers can cancel freely while the order status is Pending (before any shopper accepts). After a shopper accepts, cancellations must be coordinated with the shopper and recorded with a reason.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>CampusCart: Student Personal Shopper System (UTHM Group 14)</span>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact &amp; Help</a>
+      </nav>
+    </div>
+  </footer>
+
+  <nav id="bottom-nav" class="bottom-nav"></nav>
+  <script type="module" src="js/pages/contact.js"></script>
+</body>
+</html>
