@@ -17,9 +17,19 @@ function showFeedback(type, message) {
   box.textContent = message;
 }
 
+function updateNotesPlaceholder(collegeName) {
+  const notesEl = document.getElementById('order-notes');
+  if (!notesEl) return;
+  const isOffCampus = String(collegeName || '').toLowerCase().includes('off-campus');
+  notesEl.placeholder = isOffCampus
+    ? 'Full house/unit number, street name, and nearby landmark'
+    : 'Block, room number, or preferred college drop-off point';
+}
+
 async function updateSummary() {
   const storeSelect = document.getElementById('order-store');
   const college = document.getElementById('order-college').value;
+  updateNotesPlaceholder(college);
   const store = stores.find((s) => String(s.id) === storeSelect.value);
   if (!store) return;
 

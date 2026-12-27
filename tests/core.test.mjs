@@ -52,16 +52,31 @@ assert.equal(validateOrderPayload({ storeId: '', deliveryCollege: 'Kolej A', ite
 assert.equal(validateOrderPayload({
   storeId: 'store-1',
   deliveryCollege: 'Kolej A',
+  deliveryNotes: '',
+  items: [{ item_name: 'Bread', quantity: 1, unavailable_action: 'skip' }]
+}).ok, false);
+assert.equal(validateOrderPayload({
+  storeId: 'store-1',
+  deliveryCollege: 'Kolej A',
+  deliveryNotes: 'A1',
+  items: [{ item_name: 'Bread', quantity: 1, unavailable_action: 'skip' }]
+}).ok, false);
+assert.equal(validateOrderPayload({
+  storeId: 'store-1',
+  deliveryCollege: 'Kolej A',
+  deliveryNotes: 'Block A, Room 204',
   items: [{ item_name: 'Bread', quantity: 0, unavailable_action: 'skip' }]
 }).ok, false);
 assert.equal(validateOrderPayload({
   storeId: 'store-1',
   deliveryCollege: 'Kolej A',
+  deliveryNotes: 'Block A, Room 204',
   items: [{ item_name: 'Chicken', quantity: 1, unavailable_action: 'invalid' }]
 }).ok, false);
 assert.equal(validateOrderPayload({
   storeId: 'store-1',
   deliveryCollege: 'Kolej A',
+  deliveryNotes: 'Block A, Room 204',
   items: [
     { item_name: 'Gardenia Original bread', quantity: 1, unavailable_action: 'ask_replacement' },
     { item_name: 'Chicken', quantity: 1.5, unavailable_action: 'skip' }

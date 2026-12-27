@@ -34,8 +34,9 @@
       <div id="create-order-layout" class="create-order-grid hidden">
         <form id="create-order-form" class="card form-grid" novalidate>
           <div class="field">
-            <label for="order-college">Delivery college</label>
+            <label for="order-college">Delivery college or area</label>
             <select id="order-college" class="select" required></select>
+            <span class="field-hint">Covers UTHM residential colleges and nearby Parit Raja student housing zones.</span>
           </div>
 
           <div class="field">
@@ -44,9 +45,9 @@
           </div>
 
           <div class="field">
-            <label for="order-notes">Delivery notes (optional)</label>
-            <textarea id="order-notes" class="textarea" maxlength="300" placeholder="Block, room, or preferred drop-off point"></textarea>
-            <span class="field-hint">Shared with your shopper after they accept your order.</span>
+            <label for="order-notes">Delivery address / drop-off details</label>
+            <textarea id="order-notes" class="textarea" required minlength="3" maxlength="300" placeholder="Block &amp; room (for colleges) or full house/unit address (for off-campus)"></textarea>
+            <span class="field-hint">Required so your shopper knows the exact handover point. Shared only after a shopper accepts your order.</span>
           </div>
 
           <div>

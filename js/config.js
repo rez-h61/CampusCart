@@ -11,7 +11,9 @@ export const COLLEGES = [
   'Kolej Kediaman Tun Syed Nasir',
   'Kolej Kediaman Perwira',
   'Kolej Kediaman Bestari',
-  'Off-Campus (Parit Raja)'
+  'Taman Universiti (Off-Campus)',
+  'Pekan Parit Raja (Off-Campus)',
+  'Taman Manis (Off-Campus)'
 ];
 
 // Approximate UTHM Parit Raja coordinates used for OSRM road-distance routing
@@ -21,7 +23,9 @@ export const COLLEGE_COORDS = {
   'Kolej Kediaman Tun Syed Nasir': { lat: 1.8615, lng: 103.0924 },
   'Kolej Kediaman Perwira': { lat: 1.8685, lng: 103.0815 },
   'Kolej Kediaman Bestari': { lat: 1.8662, lng: 103.0772 },
-  'Off-Campus (Parit Raja)': { lat: 1.8655, lng: 103.0748 }
+  'Taman Universiti (Off-Campus)': { lat: 1.8648, lng: 103.0748 },
+  'Pekan Parit Raja (Off-Campus)': { lat: 1.8681, lng: 103.1124 },
+  'Taman Manis (Off-Campus)': { lat: 1.8698, lng: 103.1197 }
 };
 
 export const STORE_FALLBACK_COORDS = {

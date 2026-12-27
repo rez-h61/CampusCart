@@ -74,10 +74,14 @@ export function validateOrderPayload(payload) {
   const errors = [];
   const storeId = String(payload?.storeId || '').trim();
   const deliveryCollege = String(payload?.deliveryCollege || '').trim();
+  const deliveryNotes = String(payload?.deliveryNotes || '').trim();
   const items = Array.isArray(payload?.items) ? payload.items : [];
 
   if (!storeId) errors.push('Please select a preferred store.');
-  if (!deliveryCollege) errors.push('Please select a delivery college.');
+  if (!deliveryCollege) errors.push('Please select a delivery college or area.');
+  if (deliveryNotes.length < 3 || deliveryNotes.length > 300) {
+    errors.push('Please enter your block/room or off-campus house address (3 to 300 characters).');
+  }
   if (items.length === 0) {
     errors.push('Add at least one item to your shopping list.');
     return { ok: false, errors };
