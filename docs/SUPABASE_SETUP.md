@@ -56,7 +56,7 @@ Simpan fail itu.
 2. Buka `http://localhost:8000` di browser.
 3. Daftar **Akaun A** (`register.html`), log masuk, buat 1 permintaan di `create-order.html`, dan semak ia muncul di `orders.html`.
 4. Cuba log masuk **Akaun B** (guna Incognito tab) dan buka `orders.html`. Akaun B mesti **tidak nampak** order milik Akaun A.
-5. Di `orders.html#account` pada Akaun B, pilih 1 bank dan upload 1 gambar QR (PNG/JPG/WEBP <= 2MB) untuk uji **Join as Shopper**.
+5. Di `account.html` pada Akaun B, pilih 1 bank dan upload 1 gambar QR (PNG/JPG/WEBP <= 2MB) untuk uji **Join as Shopper**.
 
 ## Peringatan Sebelum Hari Presentation
 Projek Supabase Free Plan akan **auto-pause** kalau tak ada aktiviti selama 7 hari. Sehari sebelum presentation, buka website dan log masuk sekali supaya database kekal aktif.
@@ -77,7 +77,7 @@ Selepas `001_initial_schema.sql` berjaya:
   set role = 'admin'
   where id = (select id from auth.users where email = 'ai250163@student.uthm.edu.my');
   ```
-  Lepas tu refresh website -> menu **Admin** (`admin.html`) akan muncul di bahagian atas dan dalam `orders.html#account`.
+  Lepas tu refresh website -> menu **Admin** (`admin.html`) akan muncul di bahagian atas dan dalam `account.html`.
 
 ## Langkah 10: Aktifkan Jarak Jalan OSRM (`003_road_distance_and_coords.sql`)
 1. Buka **SQL Editor** -> **New query** di Supabase.

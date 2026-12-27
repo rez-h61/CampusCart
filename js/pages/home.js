@@ -1,6 +1,6 @@
 import { isSupabaseConfigured } from '../config.js';
 import { calculateShoppingFee, formatRM, escapeHtml } from '../core.js';
-import { fetchStoresAndFees, fetchColleges, getCurrentUser } from '../supabase-client.js';
+import { fetchStoresAndFees, fetchColleges } from '../supabase-client.js';
 import { getRoadRoute, renderRouteMap } from '../routing.js';
 import { initNav } from '../nav.js';
 
@@ -177,12 +177,14 @@ function setupWalkthrough() {
 
 async function init() {
   setupWalkthrough();
-  await initNav('home');
+  const { user, profile } = await initNav('home');
 
+  const shopperCallout = document.getElementById('shopper-callout');
   const shopperCta = document.getElementById('shopper-cta-link');
-  if (isSupabaseConfigured()) {
-    const user = await getCurrentUser().catch(() => null);
-    if (user && shopperCta) shopperCta.href = 'orders.html#account';
+  if (profile?.is_shopper === true && shopperCallout) {
+    shopperCallout.classList.add('hidden');
+  } else if (user && shopperCta) {
+    shopperCta.href = 'account.html';
   }
 
   try {

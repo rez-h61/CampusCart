@@ -40,7 +40,7 @@ export async function initNav(activeKey) {
 
   if (headerSlot) {
     const authControls = user
-      ? `<a href="orders.html#account" class="btn btn-secondary btn-sm desktop-only-action"${activeKey === 'account' ? ' aria-current="page"' : ''}>Account</a>
+      ? `<a href="account.html" class="btn btn-secondary btn-sm desktop-only-action"${activeKey === 'account' ? ' aria-current="page"' : ''}>Account</a>
          <button type="button" id="nav-signout-btn" class="btn btn-cobalt btn-sm">Sign Out</button>`
       : `<a href="login.html" class="btn btn-secondary btn-sm"${activeKey === 'login' ? ' aria-current="page"' : ''}>Sign In</a>
          <a href="register.html" class="btn btn-cobalt btn-sm desktop-only-action"${activeKey === 'register' ? ' aria-current="page"' : ''}>Join CampusCart</a>`;
@@ -101,7 +101,7 @@ export async function initNav(activeKey) {
   }
 
   if (bottomSlot) {
-    const accountHref = user ? 'orders.html#account' : 'login.html';
+    const accountHref = user ? 'account.html' : 'login.html';
     const accountLabel = user ? 'Account' : 'Sign In';
     const accountActive = activeKey === 'account' || activeKey === 'login';
     const jobsTab = isShopper

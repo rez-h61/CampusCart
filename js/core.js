@@ -7,7 +7,7 @@ const ALLOWED_NEXT_PAGES = new Set([
   'index.html',
   'create-order.html',
   'orders.html',
-  'orders.html#account',
+  'account.html',
   'shopper-jobs.html',
   'my-jobs.html',
   'admin.html'

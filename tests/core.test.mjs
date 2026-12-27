@@ -88,6 +88,7 @@ assert.equal(validateReceiptInput({ actualCost: '-5', file: null, noReceiptNote:
 
 // Safe redirect whitelist
 assert.equal(sanitizeNextPage('create-order.html'), 'create-order.html');
+assert.equal(sanitizeNextPage('account.html'), 'account.html');
 assert.equal(sanitizeNextPage('shopper-jobs.html'), 'shopper-jobs.html');
 assert.equal(sanitizeNextPage('my-jobs.html'), 'my-jobs.html');
 assert.equal(sanitizeNextPage('admin.html'), 'admin.html');
