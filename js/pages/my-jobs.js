@@ -37,7 +37,7 @@ async function init() {
       stateBox.innerHTML = `
         <h3>Shopper mode is not active yet</h3>
         <p>Activate Shopper mode inside your account to accept and manage shopping jobs.</p>
-        <a href="account.html" class="btn btn-primary">Activate Shopper Mode</a>
+        <a href="account.html?join=shopper" class="btn btn-primary">Activate Shopper Mode</a>
       `;
       return;
     }

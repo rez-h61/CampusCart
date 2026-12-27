@@ -131,7 +131,7 @@ async function init() {
       stateBox.innerHTML = `
         <h3>Shopper mode is not active yet</h3>
         <p>Add one bank name and upload your QR code in your account to start accepting jobs.</p>
-        <a href="account.html" class="btn btn-primary">Activate Shopper Mode</a>
+        <a href="account.html?join=shopper" class="btn btn-primary">Activate Shopper Mode</a>
       `;
       return;
     }

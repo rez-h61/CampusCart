@@ -6,6 +6,7 @@ import { initNav } from '../nav.js';
 let authCtx = null;
 let currentProfile = null;
 let activeColleges = [];
+let showJoinForm = new URLSearchParams(window.location.search).get('join') === 'shopper';
 
 function showInlineFeedback(id, type, message) {
   const el = document.getElementById(id);
@@ -38,6 +39,10 @@ async function renderAccount() {
     bankSelect.value = currentProfile.shopper_bank_name;
   }
 
+  const inviteView = document.getElementById('shopper-invite-view');
+  const activeView = document.getElementById('shopper-active-view');
+  const viewHeading = document.getElementById('shopper-view-heading');
+  const cancelJoinBtn = document.getElementById('cancel-join-shopper-btn');
   const badge = document.getElementById('shopper-status-badge');
   const submitBtn = document.getElementById('shopper-submit-btn');
   const qrWrap = document.getElementById('current-qr-wrap');
@@ -50,6 +55,10 @@ async function renderAccount() {
   }
 
   if (currentProfile.is_shopper) {
+    inviteView.classList.add('hidden');
+    activeView.classList.remove('hidden');
+    viewHeading.textContent = 'Personal Shopper Mode';
+    cancelJoinBtn.classList.add('hidden');
     badge.className = 'badge badge-ok';
     badge.textContent = 'Shopper Active';
     submitBtn.textContent = 'Update Bank & QR';
@@ -65,10 +74,19 @@ async function renderAccount() {
         qrWrap.classList.remove('hidden');
       }
     }
-  } else {
+  } else if (showJoinForm) {
+    inviteView.classList.add('hidden');
+    activeView.classList.remove('hidden');
+    viewHeading.textContent = 'Set up Personal Shopper';
+    cancelJoinBtn.classList.remove('hidden');
     badge.className = 'badge badge-info';
     badge.textContent = 'Customer only';
     submitBtn.textContent = 'Join as Shopper';
+    shopperLinksWrap?.classList.add('hidden');
+    qrWrap.classList.add('hidden');
+  } else {
+    inviteView.classList.remove('hidden');
+    activeView.classList.add('hidden');
     shopperLinksWrap?.classList.add('hidden');
     qrWrap.classList.add('hidden');
   }
@@ -103,6 +121,18 @@ async function init() {
     content.classList.remove('hidden');
 
     await renderAccount();
+
+    document.getElementById('open-join-shopper-btn').addEventListener('click', () => {
+      showJoinForm = true;
+      renderAccount();
+      document.getElementById('shopper-bank').focus();
+    });
+
+    document.getElementById('cancel-join-shopper-btn').addEventListener('click', () => {
+      showJoinForm = false;
+      document.getElementById('shopper-feedback').className = 'hidden';
+      renderAccount();
+    });
 
     document.getElementById('profile-form').addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -187,6 +217,7 @@ async function init() {
         currentProfile.is_shopper = true;
         currentProfile.shopper_bank_name = bankName;
         currentProfile.shopper_qr_path = qrPath;
+        showJoinForm = false;
         fileInput.value = '';
         await Promise.all([renderAccount(), initNav('account')]);
         showInlineFeedback('shopper-feedback', 'success', 'Shopper mode is active. Use Shopper Jobs in the menu to accept requests.');

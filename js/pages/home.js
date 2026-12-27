@@ -184,7 +184,7 @@ async function init() {
   if (profile?.is_shopper === true && shopperCallout) {
     shopperCallout.classList.add('hidden');
   } else if (user && shopperCta) {
-    shopperCta.href = 'account.html';
+    shopperCta.href = 'account.html?join=shopper';
   }
 
   try {

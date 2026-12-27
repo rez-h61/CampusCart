@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Account &amp; Shopper Mode | CampusCart</title>
+  <title>My Account | CampusCart</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#BE123C">
   <link rel="apple-touch-icon" href="assets/images/icon-192.png">
@@ -22,8 +22,8 @@
       <div id="setup-banner-slot"></div>
 
       <div class="page-header">
-        <h1>Account &amp; shopper mode</h1>
-        <p>Update your student profile, manage your bank QR code, or activate Personal Shopper mode.</p>
+        <h1>My account</h1>
+        <p>Manage your student profile and campus delivery details.</p>
       </div>
 
       <div id="account-page-state" class="state-box">
@@ -54,41 +54,52 @@
             <div id="profile-feedback" role="alert" aria-live="polite" class="hidden"></div>
             <button type="submit" id="profile-save-btn" class="btn btn-cobalt">Save Profile</button>
           </form>
-        </div>
-
-        <div class="card">
-          <div class="order-card-top">
-            <h2 class="section-heading" style="margin:0;">Personal Shopper Mode</h2>
-            <span id="shopper-status-badge" class="badge badge-info">Customer only</span>
-          </div>
-          <p class="order-meta mt-sm">Activating Shopper mode is instant. You keep full Customer access to place your own orders, and you cannot accept your own orders.</p>
-
-          <div id="current-qr-wrap" class="mt-md hidden">
-            <p style="margin:0 0 0.5rem; font-weight:600; font-size:0.9rem;">Saved bank: <span id="current-bank-name"></span></p>
-            <img id="current-qr-img" class="qr-preview" alt="Your saved bank QR code for customer payments" width="220" height="220">
-          </div>
-
-          <form id="shopper-form" class="form-grid mt-md" novalidate>
-            <div class="field">
-              <label for="shopper-bank">Select 1 bank for QR payment</label>
-              <select id="shopper-bank" class="select" required></select>
-            </div>
-            <div class="field">
-              <label for="shopper-qr-file">Bank QR code image (PNG, JPG, or WEBP, max 2 MB)</label>
-              <input id="shopper-qr-file" class="input" type="file" accept="image/png,image/jpeg,image/webp">
-              <span class="field-hint">Stored privately. Only customers whose orders you accept can view this QR.</span>
-            </div>
-            <div id="shopper-feedback" role="alert" aria-live="polite" class="hidden"></div>
-            <button type="submit" id="shopper-submit-btn" class="btn btn-primary">Join as Shopper</button>
-          </form>
-
-          <div id="shopper-links-wrap" class="action-row mt-md hidden">
-            <a href="shopper-jobs.html" class="btn btn-cobalt btn-sm">Browse Available Jobs</a>
-            <a href="my-jobs.html" class="btn btn-secondary btn-sm">My Assigned Jobs</a>
-          </div>
 
           <div id="admin-link-wrap" class="mt-md hidden">
             <a href="admin.html" class="btn btn-secondary btn-sm">Open Admin Dashboard</a>
+          </div>
+        </div>
+
+        <div id="shopper-card" class="card">
+          <div id="shopper-invite-view">
+            <h2 class="section-heading" style="margin-top:0;">Become a Personal Shopper</h2>
+            <p class="order-meta mt-sm">Want to earn shopping fees by helping fellow students buy daily essentials? Set up 1 bank QR code to activate Shopper mode anytime, while keeping full Customer access.</p>
+            <button type="button" id="open-join-shopper-btn" class="btn btn-primary mt-md">Become a Shopper</button>
+          </div>
+
+          <div id="shopper-active-view" class="hidden">
+            <div class="order-card-top">
+              <h2 id="shopper-view-heading" class="section-heading" style="margin:0;">Personal Shopper Mode</h2>
+              <span id="shopper-status-badge" class="badge badge-info">Customer only</span>
+            </div>
+            <p class="order-meta mt-sm">Activating Shopper mode is instant. You keep full Customer access to place your own orders, and you cannot accept your own orders.</p>
+
+            <div id="current-qr-wrap" class="mt-md hidden">
+              <p style="margin:0 0 0.5rem; font-weight:600; font-size:0.9rem;">Saved bank: <span id="current-bank-name"></span></p>
+              <img id="current-qr-img" class="qr-preview" alt="Your saved bank QR code for customer payments" width="220" height="220">
+            </div>
+
+            <form id="shopper-form" class="form-grid mt-md" novalidate>
+              <div class="field">
+                <label for="shopper-bank">Select 1 bank for QR payment</label>
+                <select id="shopper-bank" class="select" required></select>
+              </div>
+              <div class="field">
+                <label for="shopper-qr-file">Bank QR code image (PNG, JPG, or WEBP, max 2 MB)</label>
+                <input id="shopper-qr-file" class="input" type="file" accept="image/png,image/jpeg,image/webp">
+                <span class="field-hint">Stored privately. Only customers whose orders you accept can view this QR.</span>
+              </div>
+              <div id="shopper-feedback" role="alert" aria-live="polite" class="hidden"></div>
+              <div class="action-row">
+                <button type="submit" id="shopper-submit-btn" class="btn btn-primary">Join as Shopper</button>
+                <button type="button" id="cancel-join-shopper-btn" class="btn btn-secondary hidden">Cancel</button>
+              </div>
+            </form>
+
+            <div id="shopper-links-wrap" class="action-row mt-md hidden">
+              <a href="shopper-jobs.html" class="btn btn-cobalt btn-sm">Browse Available Jobs</a>
+              <a href="my-jobs.html" class="btn btn-secondary btn-sm">My Assigned Jobs</a>
+            </div>
           </div>
         </div>
       </div>
