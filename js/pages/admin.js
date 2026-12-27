@@ -61,6 +61,12 @@ function setupTabs() {
   });
 
   activate(tabs[0]);
+
+  const requestedTab = new URLSearchParams(window.location.search).get('tab');
+  if (requestedTab) {
+    const match = tabs.find((t) => t.id === `tab-${requestedTab}`);
+    if (match) activate(match);
+  }
 }
 
 function resetStoreForm() {

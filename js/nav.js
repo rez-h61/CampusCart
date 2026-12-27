@@ -38,6 +38,12 @@ export async function initNav(activeKey) {
   const isShopper = profile?.is_shopper === true;
   const isAdmin = profile?.role === 'admin';
 
+  if (isAdmin) {
+    document.querySelectorAll('a[href="contact.html"]').forEach((link) => {
+      link.classList.add('hidden');
+    });
+  }
+
   let unreadCount = 0;
   if (user) {
     try {

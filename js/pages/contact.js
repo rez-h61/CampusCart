@@ -75,6 +75,20 @@ async function init() {
   const { user, profile } = await initNav('contact');
   currentUser = user;
 
+  if (profile?.role === 'admin') {
+    const grid = document.querySelector('.account-grid');
+    if (grid) {
+      grid.outerHTML = `
+        <div class="state-box">
+          <h3>Contact &amp; Help is for customers and shoppers</h3>
+          <p>As an admin, view and reply to incoming student inquiries directly in the Admin Messages inbox.</p>
+          <a href="admin.html?tab=messages" class="btn btn-primary mt-md">Open Admin Messages</a>
+        </div>
+      `;
+    }
+    return;
+  }
+
   if (user) {
     document.getElementById('contact-email').value = user.email || '';
     if (profile?.full_name) document.getElementById('contact-name').value = profile.full_name;
