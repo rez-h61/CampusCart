@@ -131,45 +131,16 @@ function setupWalkthrough() {
   const steps = [...document.querySelectorAll('.walkthrough-step')];
   const fill = document.getElementById('walkthrough-fill');
   const detail = document.getElementById('walkthrough-detail');
-  const toggleBtn = document.getElementById('walkthrough-toggle');
-  if (steps.length === 0 || !fill || !detail || !toggleBtn) return;
-
-  let activeIdx = 0;
-  let timerId = null;
+  if (steps.length === 0 || !fill || !detail) return;
 
   const setStep = (idx) => {
-    activeIdx = idx;
     steps.forEach((step, i) => step.setAttribute('aria-pressed', i === idx ? 'true' : 'false'));
     fill.style.width = `${((idx + 1) / steps.length) * 100}%`;
     detail.textContent = WALKTHROUGH_NOTES[idx] || '';
   };
 
-  const stopAuto = () => {
-    if (timerId !== null) {
-      clearInterval(timerId);
-      timerId = null;
-    }
-    toggleBtn.setAttribute('aria-pressed', 'false');
-    toggleBtn.textContent = 'Play Walkthrough';
-  };
-
   steps.forEach((step, idx) => {
-    step.addEventListener('click', () => {
-      stopAuto();
-      setStep(idx);
-    });
-  });
-
-  toggleBtn.addEventListener('click', () => {
-    if (timerId !== null) {
-      stopAuto();
-      return;
-    }
-    toggleBtn.setAttribute('aria-pressed', 'true');
-    toggleBtn.textContent = 'Pause Walkthrough';
-    timerId = setInterval(() => {
-      setStep((activeIdx + 1) % steps.length);
-    }, 3200);
+    step.addEventListener('click', () => setStep(idx));
   });
 
   setStep(0);
