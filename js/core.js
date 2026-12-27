@@ -8,6 +8,8 @@ const ALLOWED_NEXT_PAGES = new Set([
   'create-order.html',
   'orders.html',
   'account.html',
+  'notifications.html',
+  'contact.html',
   'shopper-jobs.html',
   'my-jobs.html',
   'admin.html'

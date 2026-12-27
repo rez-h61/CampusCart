@@ -7,6 +7,8 @@ let authCtx = null;
 let allStores = [];
 let allColleges = [];
 let collegesTableMissing = false;
+let allMessages = [];
+let messagesTableMissing = false;
 let storePreviewObjectUrl = null;
 let usePresetOverride = false;
 
@@ -82,12 +84,13 @@ function resetCollegeForm() {
 }
 
 async function refreshData() {
-  const [usersRes, storesRes, feesRes, ordersRes, collegesRes] = await Promise.all([
+  const [usersRes, storesRes, feesRes, ordersRes, collegesRes, messagesRes] = await Promise.all([
     authCtx.supabase.from('profiles').select('id, full_name, phone, default_college, role, is_shopper, is_active, created_at').order('created_at', { ascending: false }),
     authCtx.supabase.from('stores').select('*').order('name', { ascending: true }),
     authCtx.supabase.from('fee_settings').select('base_fee, rate_per_km').eq('id', 1).single(),
     authCtx.supabase.from('orders').select('id, order_code, delivery_college, shopping_fee, actual_item_cost, order_status, payment_status, created_at, stores ( name )').order('created_at', { ascending: false }).limit(50),
-    authCtx.supabase.from('colleges').select('*').order('name', { ascending: true })
+    authCtx.supabase.from('colleges').select('*').order('name', { ascending: true }),
+    authCtx.supabase.from('support_messages').select('*').order('created_at', { ascending: false }).limit(50)
   ]);
 
   if (usersRes.error) throw usersRes.error;
@@ -107,6 +110,18 @@ async function refreshData() {
     allColleges = collegesRes.data || [];
   }
 
+  if (messagesRes.error) {
+    if (/support_messages|does not exist|schema cache|relation/i.test(messagesRes.error.message || '')) {
+      messagesTableMissing = true;
+      allMessages = [];
+    } else {
+      throw messagesRes.error;
+    }
+  } else {
+    messagesTableMissing = false;
+    allMessages = messagesRes.data || [];
+  }
+
   const users = usersRes.data || [];
   allStores = storesRes.data || [];
   const orders = ordersRes.data || [];
@@ -123,6 +138,95 @@ async function refreshData() {
   renderCollegesTable();
   renderUsersTable(users);
   renderOrdersTable(orders);
+  renderMessagesList();
+}
+
+function renderMessagesList() {
+  const wrap = document.getElementById('admin-messages-wrap');
+  if (!wrap) return;
+  if (messagesTableMissing) {
+    wrap.innerHTML = '<div class="state-box"><h3>Migration required</h3><p>Run <code>supabase/migrations/006_notifications_and_messages.sql</code> in Supabase SQL Editor to receive and reply to student messages.</p></div>';
+    return;
+  }
+  if (allMessages.length === 0) {
+    wrap.innerHTML = '<div class="state-box is-empty"><h3>No support messages yet</h3><p>Inquiries submitted from Contact &amp; Help will appear here.</p></div>';
+    return;
+  }
+
+  wrap.innerHTML = allMessages.map((m) => {
+    const created = new Date(m.created_at).toLocaleString('en-MY', {
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+    return `
+      <article class="card order-card">
+        <div class="order-card-top">
+          <div>
+            <strong>${escapeHtml(m.topic)}: ${escapeHtml(m.sender_name)}</strong>
+            <div class="order-meta">${escapeHtml(m.sender_email)} (${created})</div>
+          </div>
+          <span class="badge ${m.status === 'Resolved' ? 'badge-ok' : 'badge-warn'}">${escapeHtml(m.status)}</span>
+        </div>
+        <p class="inline-note">${escapeHtml(m.message)}</p>
+        <form class="form-grid admin-reply-form" data-id="${escapeHtml(m.id)}" novalidate>
+          <div class="field">
+            <label for="reply-${escapeHtml(m.id)}">Admin reply</label>
+            <textarea id="reply-${escapeHtml(m.id)}" class="textarea reply-input" maxlength="800" placeholder="Write a short reply for the student">${escapeHtml(m.admin_reply || '')}</textarea>
+          </div>
+          <div class="action-row">
+            <button type="submit" class="btn btn-primary btn-sm">Send Reply &amp; Resolve</button>
+            ${m.status === 'Resolved'
+              ? `<button type="button" class="btn btn-secondary btn-sm reopen-msg-btn" data-id="${escapeHtml(m.id)}">Reopen</button>`
+              : ''}
+          </div>
+        </form>
+      </article>
+    `;
+  }).join('');
+
+  wrap.querySelectorAll('.admin-reply-form').forEach((form) => {
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const replyText = form.querySelector('.reply-input').value.trim();
+      const btn = form.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      try {
+        const { error } = await authCtx.supabase
+          .from('support_messages')
+          .update({
+            admin_reply: replyText || null,
+            status: 'Resolved'
+          })
+          .eq('id', form.dataset.id);
+        if (error) throw error;
+        showFeedback('messages-feedback', 'success', 'Reply saved and inquiry marked Resolved.');
+        await refreshData();
+      } catch (err) {
+        btn.disabled = false;
+        showFeedback('messages-feedback', 'error', err.message || 'Could not save reply.');
+      }
+    });
+  });
+
+  wrap.querySelectorAll('.reopen-msg-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      try {
+        const { error } = await authCtx.supabase
+          .from('support_messages')
+          .update({ status: 'Open' })
+          .eq('id', btn.dataset.id);
+        if (error) throw error;
+        showFeedback('messages-feedback', 'success', 'Inquiry reopened.');
+        await refreshData();
+      } catch (err) {
+        btn.disabled = false;
+        showFeedback('messages-feedback', 'error', err.message || 'Could not reopen inquiry.');
+      }
+    });
+  });
 }
 
 function renderCollegesTable() {

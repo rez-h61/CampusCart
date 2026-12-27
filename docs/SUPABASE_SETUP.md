@@ -94,3 +94,8 @@ Selepas `001_initial_schema.sql` berjaya:
 1. Buka **SQL Editor** -> **New query** di Supabase.
 2. Copy dan paste semua isi fail `supabase/migrations/005_store_images_bucket.sql`, kemudian tekan **Run**.
 3. Skrip ini mencipta bucket public `store-images` (had 2 MB, PNG/JPG/WEBP, hanya Admin boleh upload/edit/padam).
+
+## Langkah 13: Notifikasi & Mesej Contact Dalam App (`006_notifications_and_messages.sql`)
+1. Buka **SQL Editor** -> **New query** di Supabase.
+2. Copy dan paste semua isi fail `supabase/migrations/006_notifications_and_messages.sql`, kemudian tekan **Run**.
+3. Skrip ini mencipta table `notifications` & `support_messages` bersama trigger automatik apabila order berubah status, resit direkod, bayaran disahkan, barang ganti dicadang/dijawab, atau Admin membalas mesej dari tab **Messages**.

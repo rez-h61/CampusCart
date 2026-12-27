@@ -57,6 +57,7 @@
           <button type="button" class="admin-tab" role="tab" id="tab-colleges" aria-selected="false" aria-controls="panel-colleges">Colleges</button>
           <button type="button" class="admin-tab" role="tab" id="tab-users" aria-selected="false" aria-controls="panel-users">Users</button>
           <button type="button" class="admin-tab" role="tab" id="tab-orders" aria-selected="false" aria-controls="panel-orders">Orders</button>
+          <button type="button" class="admin-tab" role="tab" id="tab-messages" aria-selected="false" aria-controls="panel-messages">Messages</button>
         </div>
 
         <section id="panel-fees" role="tabpanel" aria-labelledby="tab-fees" class="card">
@@ -193,6 +194,11 @@
 
         <section id="panel-orders" role="tabpanel" aria-labelledby="tab-orders" class="hidden">
           <div id="admin-orders-table-wrap" class="table-scroll"></div>
+        </section>
+
+        <section id="panel-messages" role="tabpanel" aria-labelledby="tab-messages" class="detail-stack hidden">
+          <div id="messages-feedback" role="alert" aria-live="polite" class="hidden"></div>
+          <div id="admin-messages-wrap" class="order-list"></div>
         </section>
       </div>
     </div>

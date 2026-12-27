@@ -23,13 +23,13 @@
 
       <div class="page-header">
         <h1>Contact &amp; help</h1>
-        <p>Prepare a message for the CampusCart team (UTHM Group 14 prototype) or review common questions about orders and payments.</p>
+        <p>Send a message directly to the CampusCart admin team inside the app, or review common questions below.</p>
       </div>
 
       <div class="account-grid">
         <div class="card">
           <h2 class="section-heading" style="margin-top:0;">Contact CampusCart Team</h2>
-          <p class="order-meta">This prototype has no automated ticket backend. Submit the form to draft your email or copy the formatted message.</p>
+          <p class="order-meta">Messages go straight to the Admin dashboard. Signed-in students also receive an in-app notification when an admin replies.</p>
 
           <form id="contact-form" class="form-grid mt-md" novalidate>
             <div class="field">
@@ -38,7 +38,7 @@
             </div>
             <div class="field">
               <label for="contact-email">Student email</label>
-              <input id="contact-email" class="input" type="email" required placeholder="you@student.uthm.edu.my">
+              <input id="contact-email" class="input" type="email" required maxlength="160" placeholder="you@student.uthm.edu.my">
             </div>
             <div class="field">
               <label for="contact-topic">Topic</label>
@@ -51,22 +51,11 @@
             </div>
             <div class="field">
               <label for="contact-message">Message</label>
-              <textarea id="contact-message" class="textarea" required maxlength="800" placeholder="Describe your order code, question, or store suggestion"></textarea>
+              <textarea id="contact-message" class="textarea" required maxlength="1000" placeholder="Describe your order code, question, or store suggestion"></textarea>
             </div>
             <div id="contact-feedback" role="alert" aria-live="polite" class="hidden"></div>
-            <button type="submit" class="btn btn-primary">Prepare Message</button>
+            <button type="submit" id="contact-submit-btn" class="btn btn-primary">Send Message</button>
           </form>
-
-          <div id="contact-result" class="detail-stack mt-md hidden">
-            <div class="state-box">
-              <h3>Ready to send</h3>
-              <p id="contact-preview-text" style="white-space:pre-line; margin-top:0.5rem;"></p>
-            </div>
-            <div class="action-row">
-              <a id="contact-mailto-link" href="mailto:ai250163@student.uthm.edu.my" class="btn btn-cobalt btn-sm">Open in Email App</a>
-              <button type="button" id="contact-copy-btn" class="btn btn-secondary btn-sm">Copy Message</button>
-            </div>
-          </div>
         </div>
 
         <div class="card detail-stack">
@@ -93,6 +82,11 @@
           </details>
         </div>
       </div>
+
+      <section id="my-messages-section" class="flow-section hidden" aria-labelledby="my-messages-heading">
+        <h2 id="my-messages-heading" class="section-heading">My Sent Messages</h2>
+        <div id="my-messages-list" class="order-list" aria-live="polite"></div>
+      </section>
     </div>
   </main>
 

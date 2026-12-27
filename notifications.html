@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notifications | CampusCart</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#BE123C">
+  <link rel="apple-touch-icon" href="assets/images/icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="assets/images/campuscart-mark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main-content">
+    <div class="container">
+      <div id="setup-banner-slot"></div>
+
+      <div class="order-card-top page-header">
+        <div>
+          <h1>Notifications</h1>
+          <p>Order progress updates, replacement requests, QR payment confirmations, and admin replies.</p>
+        </div>
+        <button type="button" id="mark-all-read-btn" class="btn btn-secondary btn-sm hidden">Mark All Read</button>
+      </div>
+
+      <div id="notif-feedback" role="alert" aria-live="polite" class="hidden"></div>
+
+      <div id="notif-state" class="state-box">
+        <h3>Loading notifications</h3>
+        <p>Checking your recent updates.</p>
+      </div>
+
+      <div id="notif-list" class="order-list hidden" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>CampusCart: Student Personal Shopper System (UTHM Group 14)</span>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact &amp; Help</a>
+      </nav>
+    </div>
+  </footer>
+
+  <nav id="bottom-nav" class="bottom-nav"></nav>
+  <script type="module" src="js/pages/notifications.js"></script>
+</body>
+</html>

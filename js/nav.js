@@ -38,9 +38,36 @@ export async function initNav(activeKey) {
   const isShopper = profile?.is_shopper === true;
   const isAdmin = profile?.role === 'admin';
 
+  let unreadCount = 0;
+  if (user) {
+    try {
+      const { getSupabase } = await import('./supabase-client.js');
+      const supabase = await getSupabase();
+      const { count, error } = await supabase
+        .from('notifications')
+        .select('id', { count: 'exact', head: true })
+        .eq('user_id', user.id)
+        .eq('is_read', false);
+      if (!error && Number.isFinite(count)) unreadCount = count;
+    } catch {
+      unreadCount = 0;
+    }
+  }
+
   if (headerSlot) {
+    const bellAria = unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications';
+    const bellBadge = unreadCount > 0
+      ? `<span class="notif-count" aria-hidden="true">${unreadCount > 9 ? '9+' : unreadCount}</span>`
+      : '';
+    const bellLink = user
+      ? `<a href="notifications.html" class="icon-btn"${activeKey === 'notifications' ? ' aria-current="page"' : ''} aria-label="${bellAria}">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          ${bellBadge}
+        </a>`
+      : '';
     const authControls = user
-      ? `<a href="account.html" class="btn btn-secondary btn-sm desktop-only-action"${activeKey === 'account' ? ' aria-current="page"' : ''}>Account</a>
+      ? `${bellLink}
+         <a href="account.html" class="btn btn-secondary btn-sm desktop-only-action"${activeKey === 'account' ? ' aria-current="page"' : ''}>Account</a>
          <button type="button" id="nav-signout-btn" class="btn btn-cobalt btn-sm">Sign Out</button>`
       : `<a href="login.html" class="btn btn-secondary btn-sm"${activeKey === 'login' ? ' aria-current="page"' : ''}>Sign In</a>
          <a href="register.html" class="btn btn-cobalt btn-sm desktop-only-action"${activeKey === 'register' ? ' aria-current="page"' : ''}>Join CampusCart</a>`;
