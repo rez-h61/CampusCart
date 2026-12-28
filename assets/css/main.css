@@ -1,4 +1,4 @@
-/* CampusCart design system: Warm Cream & Campus Crimson, mobile-first, WCAG AA verified */
+/* CampusCart stylesheet: Warm Cream & Campus Crimson theme */
 
 :root {
   --bg-canvas: #FAF7F2;
@@ -13,7 +13,7 @@
   --brand-crimson-dark: #9F1239;
   --brand-crimson-tint: #FFE4E6;
 
-  /* Mapped alias kept so existing secondary cobalt button markup shifts cleanly to our warm crimson system */
+  /* Secondary dark button alias */
   --brand-cobalt: #18181B;
   --brand-cobalt-dark: #27272A;
   --brand-cobalt-tint: #FFE4E6;
@@ -85,7 +85,7 @@ a:hover {
   color: var(--brand-crimson-dark);
 }
 
-/* Base accessibility & interaction affordances (R-32, R-39) */
+/* Base accessibility and interactive defaults */
 a[href],
 button:not(:disabled),
 summary,
@@ -752,7 +752,7 @@ main {
   color: var(--ink-muted);
 }
 
-/* Fee estimate card (selective elevation per R-12) */
+/* Fee estimate card */
 .card {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
@@ -833,7 +833,7 @@ main {
   color: var(--ink-muted);
 }
 
-/* Interactive animated How CampusCart works walkthrough */
+/* How CampusCart works steps */
 .flow-section {
   margin-top: 2rem;
   padding-top: 1.75rem;
@@ -1368,7 +1368,7 @@ details.danger-collapse summary {
   align-items: center;
 }
 
-/* Explicit UI states (R-27) */
+/* Loading, empty, error, and success state boxes */
 .state-box {
   border-radius: var(--radius-card);
   padding: 1rem 1.125rem;

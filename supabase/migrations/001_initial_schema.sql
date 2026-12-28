@@ -1,4 +1,4 @@
--- CampusCart Milestone 1 Initial Schema
+-- CampusCart Migration 001: Initial Schema
 -- Safe to re-run: uses IF NOT EXISTS / CREATE OR REPLACE / ON CONFLICT DO NOTHING where appropriate.
 
 create extension if not exists pgcrypto;
@@ -362,7 +362,7 @@ begin
 end;
 $$;
 
--- Trusted RPC: atomic shopper acceptance (ready for Milestone 2 jobs board)
+-- Trusted RPC: atomic shopper acceptance
 create or replace function public.accept_order_atomic(
   p_order_id uuid
 )

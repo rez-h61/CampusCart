@@ -714,7 +714,7 @@ async function init() {
             : authCtx.supabase.from('stores').insert({ ...data, is_active: true })
         );
         let { error } = await writeStore(payload);
-        // Backwards compatible fallback if migration 003 (lat/lng) has not been run yet
+        // Fallback if store coordinate columns are not available yet
         if (error && /lat|lng|column/i.test(error.message || '')) {
           const fallbackPayload = { ...payload };
           delete fallbackPayload.lat;

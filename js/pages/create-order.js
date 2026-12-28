@@ -244,7 +244,7 @@ async function init() {
           rpcArgs.p_distance_km = activeRoute.distanceKm;
         }
         let { data: result, error } = await auth.supabase.rpc('create_order_with_items', rpcArgs);
-        // Backwards compatible fallback if migration 008 has not been run in Supabase yet
+        // Fallback if delivery_map_url parameter is not available yet
         if (error && /p_delivery_map_url|could not find the function/i.test(error.message || '')) {
           if (payload.deliveryMapUrl) {
             throw new Error('Database update required for off-campus Google Maps links. Please run supabase/migrations/008_offcampus_map_link.sql in Supabase SQL Editor.');
@@ -252,7 +252,7 @@ async function init() {
           delete rpcArgs.p_delivery_map_url;
           ({ data: result, error } = await auth.supabase.rpc('create_order_with_items', rpcArgs));
         }
-        // Backwards compatible fallback if migration 003 has not been run in Supabase yet
+        // Fallback if distance_km parameter is not available yet
         if (error && rpcArgs.p_distance_km !== undefined && /p_distance_km|could not find the function/i.test(error.message || '')) {
           delete rpcArgs.p_distance_km;
           ({ data: result, error } = await auth.supabase.rpc('create_order_with_items', rpcArgs));

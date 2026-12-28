@@ -1,116 +1,59 @@
-# Panduan Setup Supabase (Langkah Demi Langkah)
+# Supabase Setup Guide
 
-Ikut 7 langkah ni untuk sambungkan website **CampusCart** ke database PostgreSQL sebenar di Supabase.
+Follow these steps to connect **CampusCart** to a Supabase PostgreSQL project.
 
-## Langkah 1: Pause 1 Projek Lama (Jika Dah Penuh 2 Projek)
-1. Buka dashboard Supabase di `https://supabase.com/dashboard`.
-2. Pilih satu projek lama yang tak tengah dipakai.
-3. Pergi ke **Project Settings** -> **General** -> tekan **Pause project**.
-4. Data projek lama tak hilang, cuma sementara tak aktif.
+## 1. Create a Supabase Project
+1. Open `https://supabase.com/dashboard` and select **New project**.
+2. Name the project `CampusCart` and set a strong database password.
+3. Choose **Southeast Asia (Singapore)** as the region for low latency in Malaysia.
+4. Wait 1 to 2 minutes for provisioning to finish.
 
-## Langkah 2: Buat Projek CampusCart Baru
-1. Tekan **New project**.
-2. Namakan projek: `CampusCart`.
-3. Pilih **Database Password** yang kuat dan simpan di tempat selamat.
-4. Di bahagian **Region**, pilih **Southeast Asia (Singapore)** supaya laju untuk pengguna di Malaysia.
-5. Tekan **Create new project** dan tunggu lebih kurang 1 hingga 2 minit sampai siap.
+## 2. Run Database Migrations
+Open **SQL Editor** -> **New query** in Supabase, then run each file from `supabase/migrations/` in order:
 
-## Langkah 3: Jalankan Skrip Database (`001_initial_schema.sql`)
-1. Di menu sebelah kiri Supabase, tekan **SQL Editor** -> **New query**.
-2. Buka fail `supabase/migrations/001_initial_schema.sql` dalam folder projek ini.
-3. Copy semua isi fail itu, tampal (paste) ke dalam SQL Editor Supabase, dan tekan **Run**.
-4. Pastikan keluar status **Success**. Skrip ini akan automatik cipta:
-   - 6 table (`profiles`, `stores`, `fee_settings`, `orders`, `order_items`, `receipts`)
-   - Row Level Security (RLS) supaya pengguna tak boleh curi tengok data orang lain
-   - Fungsi kiraan upah selamat (`create_order_with_items`), batal order (`cancel_pending_order`), dan terima kerja atomik (`accept_order_atomic`)
-   - 2 bucket Storage private (`shopper-qr` dan `order-receipts`, had 2MB, gambar sahaja)
-   - Data contoh 4 kedai & kadar upah RM 4.00 + RM 0.80/km
+1. `001_initial_schema.sql`: Creates core tables (`profiles`, `stores`, `fee_settings`, `orders`, `order_items`, `receipts`), RLS policies, base RPCs, private Storage buckets (`shopper-qr`, `order-receipts`), and seed data.
+2. `002_shopper_and_admin_rpcs.sql`: Adds shopper job listing, replacement approval, receipt recording, status transition, and payment confirmation RPCs plus `order-receipts` Storage policies.
+3. `003_road_distance_and_coords.sql`: Adds store `lat`/`lng` columns and bounded OSRM road-distance support in `create_order_with_items`.
+4. `004_colleges_table.sql`: Creates the admin-managed `colleges` table seeded with UTHM Parit Raja locations.
+5. `005_store_images_bucket.sql`: Creates the public `store-images` bucket for admin-uploaded store photos (optional if using the 8 preset icons).
+6. `006_notifications_and_messages.sql`: Adds `notifications` and `support_messages` tables with automatic database triggers.
+7. `007_delivery_zones_scope.sql`: Replaces the generic off-campus entry with specific Parit Raja student housing zones and requires delivery address details (3 to 300 characters).
+8. `008_offcampus_map_link.sql`: Adds `delivery_map_url` to `orders` and requires a valid Google Maps link (`https://...`) for off-campus requests.
+9. `009_auto_complete_delivered.sql`: Adds `delivered_at`, `auto_complete_delivered_orders()` (3-hour auto-completion), late QR payment support, updated notification triggers, and optional `pg_cron` scheduling.
 
-## Langkah 4: Semak Tetapan Login (Untuk Mudah Test)
-1. Pergi ke **Authentication** -> **Providers** -> **Email**.
-2. Untuk ujian pantas semasa demo projek kelas, kau boleh matikan **Confirm email** supaya pelajar yang daftar boleh terus log masuk tanpa buka emel.
-3. *(Kalau nak biar hidup pun boleh, website sudah sedia tunjuk mesej suruh semak emel.)*
+## 3. Authentication Settings (for Testing)
+1. Go to **Authentication** -> **Providers** -> **Email**.
+2. For quick classroom testing, you can disable **Confirm email** so newly registered accounts can sign in immediately.
+3. Leave it enabled if you want email verification active.
 
-## Langkah 5: Ambil Project URL & Publishable / Anon Key
-1. Pergi ke **Project Settings** -> **API** (atau **API Keys**).
-2. Copy **Project URL** (contoh: `https://xxxxxx.supabase.co`).
-3. Copy **anon public** key (atau **publishable key** yang bermula dengan `eyJ...` atau `sb_publishable_...`).
-
-> **AMARAN KESELAMATAN:** JANGAN sesekali copy atau tampal **`service_role`** / **secret key** ke dalam fail JavaScript atau GitHub. Kunci itu mempunyai kuasa penuh ke atas seluruh database.
-
-## Langkah 6: Tampal ke Dalam `js/config.js`
-Buka `js/config.js` dan gantikan 2 baris ini:
+## 4. Configure `js/config.js`
+1. Go to **Project Settings** -> **API** (or **API Keys**) in Supabase.
+2. Copy the **Project URL** and **anon public** (or **publishable**) key into `js/config.js`:
 
 ```js
-export const SUPABASE_URL = 'https://PROJECT-KAU.supabase.co';
-export const SUPABASE_ANON_KEY = 'ANON-KEY-KAU';
+export const SUPABASE_URL = 'https://your-project-ref.supabase.co';
+export const SUPABASE_ANON_KEY = 'your-publishable-or-anon-key';
 ```
 
-Simpan fail itu.
+> **Security note:** Never place a `service_role` or secret key in `js/config.js` or commit it to GitHub.
 
-## Langkah 7: Test di Laptop & Uji RLS Dengan 2 Akaun
-1. Jalankan server tempatan dari dalam folder `CampusCart Project`:
-   ```bash
-   python3 -m http.server 8000
-   ```
-2. Buka `http://localhost:8000` di browser.
-3. Daftar **Akaun A** (`register.html`), log masuk, buat 1 permintaan di `create-order.html`, dan semak ia muncul di `orders.html`.
-4. Cuba log masuk **Akaun B** (guna Incognito tab) dan buka `orders.html`. Akaun B mesti **tidak nampak** order milik Akaun A.
-5. Di `account.html` pada Akaun B, pilih 1 bank dan upload 1 gambar QR (PNG/JPG/WEBP <= 2MB) untuk uji **Join as Shopper**.
+## 5. Promote an Admin Account
+New student sign-ups always receive `role = 'customer'`. To grant admin access to a specific account, run this in **SQL Editor**:
 
-## Peringatan Sebelum Hari Presentation
-Projek Supabase Free Plan akan **auto-pause** kalau tak ada aktiviti selama 7 hari. Sehari sebelum presentation, buka website dan log masuk sekali supaya database kekal aktif.
+```sql
+update public.profiles
+set role = 'admin'
+where id = (select id from auth.users where email = 'admin@student.uthm.edu.my');
+```
 
-Juga ingat: sahkan dengan pensyarah sama ada Supabase cloud diterima untuk rubrik Localhost Deployment.
+Replace the email with the target registered account, then refresh the site to reveal the **Admin** dashboard link (`admin.html`).
 
-## Langkah 8: Aktifkan Fungsi Shopper & Admin (`002_shopper_and_admin_rpcs.sql`)
-Selepas `001_initial_schema.sql` berjaya:
-1. Buka **SQL Editor** -> **New query** di Supabase.
-2. Copy dan paste semua isi fail `supabase/migrations/002_shopper_and_admin_rpcs.sql`, kemudian tekan **Run**.
-3. Skrip ini menambah fungsi selamat untuk **Shopper Jobs**, cadangan barang ganti, muat naik resit (`order-receipts`), pengesahan bayaran QR (`CustomerMarkedPaid` -> `Paid`), dan penyiapan order (`Delivered` -> `Completed`). Data akaun dan QR sedia ada **tidak akan hilang**.
+## 6. Run Locally and Test
+From inside the `CampusCart` directory:
 
-## Langkah 9: Cara Test Sebagai Shopper & Admin
-- **Test Customer + Shopper:** Shopper tidak boleh terima order sendiri. Buka **browser biasa** (Akaun A sebagai Customer buat order baru) dan **Incognito** (Akaun B yang sudah aktif Shopper Mode buka `shopper-jobs.html` dan tekan **Accept Job**).
-- **Test Admin:** Akaun pelajar biasa tidak boleh naik pangkat sendiri. Untuk jadikan satu akaun sebagai Admin, jalankan arahan ini di **Supabase SQL Editor** (ganti emel dengan emel kau):
-  ```sql
-  update public.profiles
-  set role = 'admin'
-  where id = (select id from auth.users where email = 'ai250163@student.uthm.edu.my');
-  ```
-  Lepas tu refresh website -> menu **Admin** (`admin.html`) akan muncul di bahagian atas dan dalam `account.html`.
+```bash
+python3 -m http.server 8000
+node tests/core.test.mjs
+```
 
-## Langkah 10: Aktifkan Jarak Jalan OSRM (`003_road_distance_and_coords.sql`)
-1. Buka **SQL Editor** -> **New query** di Supabase.
-2. Copy dan paste semua isi fail `supabase/migrations/003_road_distance_and_coords.sql`, kemudian tekan **Run**.
-3. Skrip ini menambah koordinat `lat`/`lng` anggaran UTHM Parit Raja pada kedai sedia ada dan membolehkan fungsi `create_order_with_items` menyimpan jarak jalan sebenar dari **OSRM** (had keselamatan 0.1 hingga 30 km).
-
-## Langkah 11: Urus Kolej Kediaman Dari Admin (`004_colleges_table.sql`)
-1. Buka **SQL Editor** -> **New query** di Supabase.
-2. Copy dan paste semua isi fail `supabase/migrations/004_colleges_table.sql`, kemudian tekan **Run**.
-3. Skrip ini mencipta table `colleges` dengan 6 kolej asal UTHM. Selepas itu Admin boleh tambah, edit, nyahaktif, padam, dan paste link Google Maps kolej terus dari tab **Colleges** di `admin.html`.
-
-## Langkah 12: Upload Gambar Kedai Sendiri (`005_store_images_bucket.sql`)
-*(Pilihan sahaja: 8 ikon preset sudah terus berfungsi tanpa SQL ini.)*
-1. Buka **SQL Editor** -> **New query** di Supabase.
-2. Copy dan paste semua isi fail `supabase/migrations/005_store_images_bucket.sql`, kemudian tekan **Run**.
-3. Skrip ini mencipta bucket public `store-images` (had 2 MB, PNG/JPG/WEBP, hanya Admin boleh upload/edit/padam).
-
-## Langkah 13: Notifikasi & Mesej Contact Dalam App (`006_notifications_and_messages.sql`)
-1. Buka **SQL Editor** -> **New query** di Supabase.
-2. Copy dan paste semua isi fail `supabase/migrations/006_notifications_and_messages.sql`, kemudian tekan **Run**.
-3. Skrip ini mencipta table `notifications` & `support_messages` bersama trigger automatik apabila order berubah status, resit direkod, bayaran disahkan, barang ganti dicadang/dijawab, atau Admin membalas mesej dari tab **Messages**.
-
-## Langkah 14: Zon Penghantaran Luar Kampus & Alamat Wajib (`007_delivery_zones_scope.sql`)
-1. Buka **SQL Editor** -> **New query** di Supabase.
-2. Copy dan paste semua isi fail `supabase/migrations/007_delivery_zones_scope.sql`, kemudian tekan **Run**.
-3. Skrip ini mengemas kini senarai zon luar kampus Parit Raja (`Taman Universiti`, `Pekan Parit Raja`, `Taman Manis`) dan mewajibkan ruangan alamat / nota penghantaran (3 hingga 300 aksara) semasa menghantar pesanan.
-
-## Langkah 15: Pautan Lokasi Google Maps Wajib Untuk Off-Campus (`008_offcampus_map_link.sql`)
-1. Buka **SQL Editor** -> **New query** di Supabase.
-2. Copy dan paste semua isi fail `supabase/migrations/008_offcampus_map_link.sql`, kemudian tekan **Run**.
-3. Skrip ini menambah kolum `delivery_map_url` pada table `orders` dan mengemas kini fungsi `create_order_with_items` supaya pautan Google Maps (`https://...`) wajib diisi untuk semua pesanan luar kampus (`Off-Campus`). Pautan ini hanya didedahkan kepada shopper selepas mereka menerima pesanan tersebut.
-
-## Langkah 16: Auto-Complete Pesanan Selepas 3 Jam (`009_auto_complete_delivered.sql`)
-1. Buka **SQL Editor** -> **New query** di Supabase.
-2. Copy dan paste semua isi fail `supabase/migrations/009_auto_complete_delivered.sql`, kemudian tekan **Run**.
-3. Skrip ini menambah kolum `delivered_at`, trigger penetapan masa penghantaran, fungsi `auto_complete_delivered_orders()` (dipanggil automatik bila halaman pesanan dibuka, serta dijadualkan setiap 15 minit jika `pg_cron` aktif), dan membenarkan pelanggan tanda bayaran lewat walaupun order sudah auto-complete.
+Open `http://localhost:8000` in your browser. Use two separate accounts (normal window and Incognito) to verify Row Level Security isolation between customers and shoppers.

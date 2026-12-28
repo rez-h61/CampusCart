@@ -1,6 +1,6 @@
 # CampusCart Design Direction
 
-Reading this as: Warm campus personal-shopper request web app for university students, in a friendly editorial utility style based on the user's reference (`media_1798081402329_9caede81.jpg`), dial ENERGY 2 / RHYTHM 2 / MOTION 2.
+CampusCart uses a Warm Cream & Campus Crimson palette built for UTHM students, balancing clean readability with clear actions across mobile and desktop screens.
 
 ## Color Palette (WCAG AA Verified)
 
@@ -21,12 +21,12 @@ Reading this as: Warm campus personal-shopper request web app for university stu
 | `--status-err-bg` / `--status-err-ink` | `#FEE2E2` / `#991B1B` | Cancelled and Error state boxes | 6.80:1 |
 | `--status-info-bg` / `--status-info-ink` | `#EFF6FF` / `#1E3A8A` | Info pills and setup notice | 9.52:1 |
 
-## Visual Decisions (R-31 One-Line Reasons)
+## Key UI Decisions
 
-- **Warm cream canvas (`#FAF7F2`) with crisp white cards:** Matches the friendly student campus reference without looking sterile or corporate (R-01, R-29).
-- **Campus Crimson (`#BE123C`) as the single deliberate accent:** Gives CTAs, the headline accent, the OSRM route line, and active states clear focus while passing WCAG AA at 6.29:1 (R-25).
-- **Split hero card with real student photo (`hero-campus.jpg`):** Immediately communicates the student-to-student delivery concept above the fold without a generic blue-purple gradient (R-01, R-22, R-40).
-- **4 photo category cards with dark bottom scrims:** Turns starter hints into an inviting visual section and ensures white text over photos keeps high contrast (R-25, R-04).
-- **OSRM road-distance preview inside the fee estimate card:** Replaces static placeholder art with a real Leaflet + OpenStreetMap driving route between campus stores and residential colleges.
-- **Interactive animated 4-step walkthrough with Play/Pause:** Satisfies the accessible multimedia rubric while respecting `prefers-reduced-motion` (R-19, R-39).
-- **Honest omission of fabricated elements:** Excludes fake active shopper counts, fake delivery time guarantees, fake store star ratings, and fake recent-delivery feeds from the reference (R-17, R-18, R-36, R-38).
+- **Warm cream canvas (`#FAF7F2`) with white cards:** Keeps the interface approachable and easy to scan without feeling stark.
+- **Single Campus Crimson accent (`#BE123C`):** Highlights primary buttons, the hero accent, route lines, and active navigation states while meeting WCAG AA contrast (6.29:1).
+- **Split hero with real campus photo (`hero-campus.jpg`):** Shows the student personal-shopper concept immediately alongside the quick shopping-request bar.
+- **4 category photo cards with dark bottom scrims:** Gives students quick item-starter examples while keeping white overlay labels readable.
+- **OSRM and Leaflet route preview:** Displays an actual driving route between the selected store and residential college or Parit Raja housing zone inside the fee estimate card.
+- **4 clickable "How CampusCart works" step cards:** Lets visitors step manually through the order flow from request submission to handover confirmation.
+- **Honest shopping-request scope:** Avoids fabricated store ratings, live stock claims, guaranteed arrival times, and mock activity feeds.

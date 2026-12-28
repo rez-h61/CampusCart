@@ -1,6 +1,4 @@
-// CampusCart configuration
-// Replace the two placeholders below with your Supabase Project URL and anon/publishable key.
-// NEVER paste a service_role or secret key into this file.
+// CampusCart Supabase configuration (public publishable key only; never use service_role here)
 
 export const SUPABASE_URL = 'https://xsnhlbnjcoqyewssdlnw.supabase.co';
 export const SUPABASE_ANON_KEY = 'sb_publishable_v8BO6uOt5dkR4rkBX9i08g_PDZruo_h';
@@ -57,7 +55,7 @@ export const ITEM_UNITS = [
   'piece'
 ];
 
-// Clearly labeled sample fallback values shown only before Supabase is connected.
+// Fallback sample values used when Supabase is not configured.
 export const FALLBACK_FEE_SETTINGS = {
   base_fee: 4.00,
   rate_per_km: 0.80,

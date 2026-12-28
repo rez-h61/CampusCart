@@ -1,4 +1,4 @@
--- CampusCart Milestone 7: In-App Notifications & Support Messages
+-- CampusCart Migration 006: In-App Notifications & Support Messages
 -- Safe to re-run: preserves all existing profiles, stores, colleges, orders, receipts, and QR uploads.
 
 -- 1. Notifications table

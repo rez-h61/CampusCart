@@ -75,7 +75,7 @@ begin
     raise exception 'Add at least one item to your shopping list.';
   end if;
 
-  -- shortcut: trusts bounded OSRM road km (0.1..30 km) from client; move OSRM fetch into a Supabase Edge Function for commercial production
+  -- Accept bounded OSRM road distance (0.1 to 30 km); fallback to store distance if omitted
   if p_distance_km is not null and p_distance_km >= 0.10 and p_distance_km <= 30.00 then
     v_distance_km := round(p_distance_km, 2);
   else

@@ -1,4 +1,4 @@
-// Pure shared helpers (no browser globals so Node unit tests run directly).
+// Shared helpers for fee calculation, input validation, and map link parsing.
 
 const ALLOWED_UNAVAILABLE_ACTIONS = new Set(['skip', 'ask_replacement']);
 const ALLOWED_QR_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);

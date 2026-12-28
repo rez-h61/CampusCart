@@ -75,7 +75,7 @@ export async function fetchStoresAndFees() {
     .eq('is_active', true)
     .order('name', { ascending: true });
 
-  // Graceful fallback if migration 003 (lat/lng columns) has not been run yet
+  // Fallback if store coordinate columns are not available yet
   if (storesRes.error && /lat|lng|column/i.test(storesRes.error.message || '')) {
     storesRes = await supabase
       .from('stores')
@@ -138,7 +138,7 @@ export async function fetchColleges() {
     .eq('is_active', true)
     .order('name', { ascending: true });
 
-  // Graceful fallback if migration 004 (colleges table) has not been run yet
+  // Fallback if colleges table is not available yet
   if (error) {
     if (/colleges|does not exist|schema cache|relation/i.test(error.message || '')) {
       return { colleges: buildFallbackColleges(), source: 'sample' };
