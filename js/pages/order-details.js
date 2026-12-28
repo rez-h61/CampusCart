@@ -12,7 +12,7 @@ import {
 } from '../core.js';
 import { requireAuth, getCurrentProfile, fetchColleges } from '../supabase-client.js';
 import { getRoadRoute, renderRouteMap } from '../routing.js';
-import { initNav } from '../nav.js';
+import { initNav, setActiveNav } from '../nav.js';
 
 let authCtx = null;
 let myProfile = null;
@@ -107,16 +107,22 @@ async function loadOrder() {
     const isShopper = authCtx.user.id === order.shopper_id;
 
     const backLink = document.getElementById('detail-back-link');
+    let headingLabel = `Order ${order.order_code}`;
     if (isShopper) {
       backLink.href = 'my-jobs.html';
       backLink.textContent = 'Back to My Jobs';
+      setActiveNav('my-jobs');
+      headingLabel = `Job ${order.order_code}`;
     } else if (myProfile?.role === 'admin' && !isCustomer) {
       backLink.href = 'admin.html';
       backLink.textContent = 'Back to Admin';
+      setActiveNav('admin');
     } else {
       backLink.href = 'orders.html';
       backLink.textContent = 'Back to My Orders';
+      setActiveNav('orders');
     }
+    document.title = `${headingLabel} | CampusCart`;
 
     // Fetch counterpart profile if allowed by RLS
     let customerProfile = null;
@@ -142,7 +148,7 @@ async function loadOrder() {
       (isCustomer && shopperProfile?.shopper_qr_path) ? fetchSignedImage('shopper-qr', shopperProfile.shopper_qr_path) : null
     ]);
 
-    document.getElementById('detail-heading').textContent = `Order ${order.order_code}`;
+    document.getElementById('detail-heading').textContent = headingLabel;
     document.getElementById('detail-subheading').textContent =
       `${order.stores?.name || 'Selected store'} to ${order.delivery_college}`;
 
@@ -749,7 +755,10 @@ function bindOrderActions() {
 }
 
 async function init() {
-  await initNav('orders');
+  const params = new URLSearchParams(window.location.search);
+  const from = params.get('from');
+  const initialNav = from === 'my-jobs' ? 'my-jobs' : from === 'admin' ? 'admin' : 'orders';
+  await initNav(initialNav);
   const stateBox = document.getElementById('detail-state');
 
   if (!isSupabaseConfigured()) {
@@ -758,7 +767,6 @@ async function init() {
     return;
   }
 
-  const params = new URLSearchParams(window.location.search);
   orderId = params.get('id');
   if (!orderId) {
     stateBox.className = 'state-box is-error';

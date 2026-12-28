@@ -26,6 +26,26 @@ function setupPwaHooks() {
   }
 }
 
+export function setActiveNav(activeKey) {
+  ['site-header', 'bottom-nav'].forEach((containerId) => {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    const isBottom = containerId === 'bottom-nav';
+    container.querySelectorAll('[data-nav-key]').forEach((link) => {
+      const key = link.dataset.navKey;
+      const isActive =
+        key === activeKey ||
+        (isBottom && key === 'jobs' && activeKey === 'my-jobs') ||
+        (isBottom && key === 'account' && activeKey === 'login');
+      if (isActive) {
+        link.setAttribute('aria-current', 'page');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  });
+}
+
 export async function initNav(activeKey) {
   setupPwaHooks();
 
@@ -66,24 +86,24 @@ export async function initNav(activeKey) {
       ? `<span class="notif-count" aria-hidden="true">${unreadCount > 9 ? '9+' : unreadCount}</span>`
       : '';
     const bellLink = user
-      ? `<a href="notifications.html" class="icon-btn"${activeKey === 'notifications' ? ' aria-current="page"' : ''} aria-label="${bellAria}">
+      ? `<a href="notifications.html" class="icon-btn" data-nav-key="notifications" aria-label="${bellAria}">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
           ${bellBadge}
         </a>`
       : '';
     const authControls = user
       ? `${bellLink}
-         <a href="account.html" class="btn btn-secondary btn-sm desktop-only-action"${activeKey === 'account' ? ' aria-current="page"' : ''}>Account</a>
+         <a href="account.html" class="btn btn-secondary btn-sm desktop-only-action" data-nav-key="account">Account</a>
          <button type="button" id="nav-signout-btn" class="btn btn-cobalt btn-sm">Sign Out</button>`
-      : `<a href="login.html" class="btn btn-secondary btn-sm"${activeKey === 'login' ? ' aria-current="page"' : ''}>Sign In</a>
-         <a href="register.html" class="btn btn-cobalt btn-sm desktop-only-action"${activeKey === 'register' ? ' aria-current="page"' : ''}>Join CampusCart</a>`;
+      : `<a href="login.html" class="btn btn-secondary btn-sm" data-nav-key="login">Sign In</a>
+         <a href="register.html" class="btn btn-cobalt btn-sm desktop-only-action" data-nav-key="register">Join CampusCart</a>`;
 
     const shopperLinks = isShopper
-      ? `<a href="shopper-jobs.html"${activeKey === 'jobs' ? ' aria-current="page"' : ''}>Shopper Jobs</a>
-         <a href="my-jobs.html"${activeKey === 'my-jobs' ? ' aria-current="page"' : ''}>My Jobs</a>`
+      ? `<a href="shopper-jobs.html" data-nav-key="jobs">Shopper Jobs</a>
+         <a href="my-jobs.html" data-nav-key="my-jobs">My Jobs</a>`
       : '';
     const adminLink = isAdmin
-      ? `<a href="admin.html"${activeKey === 'admin' ? ' aria-current="page"' : ''}>Admin</a>`
+      ? `<a href="admin.html" data-nav-key="admin">Admin</a>`
       : '';
 
     headerSlot.innerHTML = `
@@ -95,9 +115,9 @@ export async function initNav(activeKey) {
           </a>
         </div>
         <nav class="top-nav" aria-label="Main navigation">
-          <a href="index.html"${activeKey === 'home' ? ' aria-current="page"' : ''}>Home</a>
-          <a href="create-order.html"${activeKey === 'request' ? ' aria-current="page"' : ''}>Create Request</a>
-          <a href="orders.html"${activeKey === 'orders' ? ' aria-current="page"' : ''}>My Orders</a>
+          <a href="index.html" data-nav-key="home">Home</a>
+          <a href="create-order.html" data-nav-key="request">Create Request</a>
+          <a href="orders.html" data-nav-key="orders">My Orders</a>
           ${shopperLinks}
           ${adminLink}
         </nav>
@@ -136,9 +156,8 @@ export async function initNav(activeKey) {
   if (bottomSlot) {
     const accountHref = user ? 'account.html' : 'login.html';
     const accountLabel = user ? 'Account' : 'Sign In';
-    const accountActive = activeKey === 'account' || activeKey === 'login';
     const jobsTab = isShopper
-      ? `<a href="shopper-jobs.html"${activeKey === 'jobs' || activeKey === 'my-jobs' ? ' aria-current="page"' : ''}>
+      ? `<a href="shopper-jobs.html" data-nav-key="jobs">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 7h14l-1.2 12.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3L5 7Z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
           <span>Jobs</span>
         </a>`
@@ -147,25 +166,27 @@ export async function initNav(activeKey) {
     bottomSlot.classList.toggle('has-five', isShopper);
     bottomSlot.setAttribute('aria-label', 'Mobile navigation');
     bottomSlot.innerHTML = `
-      <a href="index.html"${activeKey === 'home' ? ' aria-current="page"' : ''}>
+      <a href="index.html" data-nav-key="home">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
         <span>Home</span>
       </a>
-      <a href="create-order.html"${activeKey === 'request' ? ' aria-current="page"' : ''}>
+      <a href="create-order.html" data-nav-key="request">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
         <span>Request</span>
       </a>
-      <a href="orders.html"${activeKey === 'orders' ? ' aria-current="page"' : ''}>
+      <a href="orders.html" data-nav-key="orders">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5" stroke-linecap="round"/></svg>
         <span>Orders</span>
       </a>
       ${jobsTab}
-      <a href="${accountHref}"${accountActive ? ' aria-current="page"' : ''}>
+      <a href="${accountHref}" data-nav-key="account">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0" stroke-linecap="round"/></svg>
         <span>${accountLabel}</span>
       </a>
     `;
   }
+
+  setActiveNav(activeKey);
 
   if (bannerSlot && !isSupabaseConfigured()) {
     bannerSlot.innerHTML = `

@@ -161,7 +161,7 @@ async function loadJobs() {
           if (acceptErr) throw acceptErr;
 
           if (accepted === true) {
-            window.location.href = `order-details.html?id=${encodeURIComponent(jobId)}`;
+            window.location.href = `order-details.html?id=${encodeURIComponent(jobId)}&from=my-jobs`;
             return;
           }
 

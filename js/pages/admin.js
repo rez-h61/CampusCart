@@ -547,7 +547,7 @@ function renderOrdersTable(orders) {
             <td><span class="badge ${o.order_status === 'Completed' ? 'badge-ok' : o.order_status === 'Cancelled' ? 'badge-err' : 'badge-warn'}">${escapeHtml(o.order_status)}</span></td>
             <td><span class="badge ${o.payment_status === 'Paid' ? 'badge-ok' : 'badge-info'}">${escapeHtml(o.payment_status)}</span></td>
             <td class="tabular">${formatRM(o.shopping_fee)}</td>
-            <td><a href="order-details.html?id=${encodeURIComponent(o.id)}" class="btn btn-secondary btn-sm">Open</a></td>
+            <td><a href="order-details.html?id=${encodeURIComponent(o.id)}&from=admin" class="btn btn-secondary btn-sm">Open</a></td>
           </tr>
         `).join('')}
       </tbody>

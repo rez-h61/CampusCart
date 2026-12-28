@@ -129,7 +129,7 @@ async function init() {
               Shopping Fee: <strong>${formatRM(job.shopping_fee)}</strong>
               | Total: <strong>${escapeHtml(finalTotal)}</strong>
             </div>
-            <a href="order-details.html?id=${encodeURIComponent(job.id)}" class="btn btn-cobalt btn-sm">Open Job Details</a>
+            <a href="order-details.html?id=${encodeURIComponent(job.id)}&from=my-jobs" class="btn btn-cobalt btn-sm">Open Job Details</a>
           </div>
         </article>
       `;
