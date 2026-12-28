@@ -53,7 +53,7 @@ async function updateSummary() {
   activeRoute = route;
 
   const fee = calculateShoppingFee(feeSettings.base_fee, route.distanceKm, feeSettings.rate_per_km);
-  document.getElementById('summary-distance-label').textContent = route.source === 'osrm' ? 'Road distance (OSRM)' : 'Sample road distance (fallback)';
+  document.getElementById('summary-distance-label').textContent = route.source === 'osrm' ? 'Road distance (OSRM)' : 'Estimated distance (fallback)';
   document.getElementById('summary-distance-value').textContent = `${fee.distanceKm.toFixed(1)} km`;
   document.getElementById('summary-base-value').textContent = formatRM(fee.baseFee);
   document.getElementById('summary-rate-label').textContent = `Distance charge (${fee.distanceKm.toFixed(1)} km x ${formatRM(fee.ratePerKm)})`;
@@ -191,7 +191,7 @@ async function init() {
 
     const storeSelect = document.getElementById('order-store');
     storeSelect.innerHTML = stores.map((s) => (
-      `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)} (${Number(s.sample_distance_km).toFixed(1)} km sample)</option>`
+      `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`
     )).join('');
     const requestedStore = params.get('store');
     if (requestedStore && stores.some((s) => String(s.id) === requestedStore)) {

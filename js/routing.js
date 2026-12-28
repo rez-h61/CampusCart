@@ -94,7 +94,7 @@ export async function renderRouteMap(containerEl, storeName, collegeName, route)
   if (!containerEl) return;
 
   if (!route?.storeCoords || !route?.collegeCoords) {
-    containerEl.innerHTML = `<div class="route-map-fallback">${escapeHtml(storeName)} to ${escapeHtml(collegeName)} (${Number(route?.distanceKm || 0).toFixed(1)} km sample)</div>`;
+    containerEl.innerHTML = `<div class="route-map-fallback">${escapeHtml(storeName)} to ${escapeHtml(collegeName)} (${Number(route?.distanceKm || 0).toFixed(1)} km est.)</div>`;
     return;
   }
 
@@ -160,6 +160,6 @@ export async function renderRouteMap(containerEl, storeName, collegeName, route)
     entry.map.fitBounds(boundsPoints, { padding: [20, 20] });
     setTimeout(() => entry.map.invalidateSize(), 120);
   } catch {
-    containerEl.innerHTML = `<div class="route-map-fallback">${escapeHtml(storeName)} to ${escapeHtml(collegeName)} (${Number(route.distanceKm).toFixed(1)} km ${route.source === 'osrm' ? 'road route' : 'sample'})</div>`;
+    containerEl.innerHTML = `<div class="route-map-fallback">${escapeHtml(storeName)} to ${escapeHtml(collegeName)} (${Number(route.distanceKm).toFixed(1)} km ${route.source === 'osrm' ? 'road route' : 'est.'})</div>`;
   }
 }

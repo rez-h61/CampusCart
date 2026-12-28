@@ -72,7 +72,7 @@ async function updateFeeEstimate() {
   if (seq !== routeRequestSeq) return;
 
   const fee = calculateShoppingFee(feeSettings.base_fee, route.distanceKm, feeSettings.rate_per_km);
-  distLabel.textContent = route.source === 'osrm' ? 'Road distance (OSRM)' : 'Sample road distance (fallback)';
+  distLabel.textContent = route.source === 'osrm' ? 'Road distance (OSRM)' : 'Estimated distance (fallback)';
   distVal.textContent = `${fee.distanceKm.toFixed(1)} km`;
   baseVal.textContent = formatRM(fee.baseFee);
   rateLabel.textContent = `Distance charge (${fee.distanceKm.toFixed(1)} km x ${formatRM(fee.ratePerKm)})`;

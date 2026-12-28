@@ -351,7 +351,7 @@ function renderStoresTable() {
         <tr>
           <th>Store</th>
           <th>Category</th>
-          <th>Sample distance</th>
+          <th>Routing</th>
           <th>Status</th>
           <th>Actions</th>
         </tr>
@@ -369,11 +369,8 @@ function renderStoresTable() {
               </div>
             </td>
             <td>${escapeHtml(s.category)}</td>
-            <td class="tabular">
-              ${Number(s.sample_distance_km).toFixed(1)} km
-              <div class="mt-sm">
-                <span class="badge ${s.lat !== null && s.lat !== undefined && s.lng !== null && s.lng !== undefined ? 'badge-ok' : 'badge-info'}">${s.lat !== null && s.lat !== undefined && s.lng !== null && s.lng !== undefined ? 'Map pin set' : 'Sample only'}</span>
-              </div>
+            <td>
+              <span class="badge ${s.lat !== null && s.lat !== undefined && s.lng !== null && s.lng !== undefined ? 'badge-ok' : 'badge-warn'}">${s.lat !== null && s.lat !== undefined && s.lng !== null && s.lng !== undefined ? 'Map pin set' : 'No map pin'}</span>
             </td>
             <td><span class="badge ${s.is_active ? 'badge-ok' : 'badge-err'}">${s.is_active ? 'Active' : 'Inactive'}</span></td>
             <td>
@@ -399,7 +396,6 @@ function renderStoresTable() {
       document.getElementById('store-address-input').value = store.address;
       revokeStorePreviewUrl();
       usePresetOverride = false;
-      document.getElementById('store-distance-input').value = Number(store.sample_distance_km).toFixed(2);
       const imageSelect = document.getElementById('store-image-select');
       const currentUrl = store.image_url || 'assets/images/store-minimart.svg';
       document.getElementById('store-current-image-url').value = currentUrl;
@@ -667,18 +663,19 @@ async function init() {
       const imageFile = document.getElementById('store-image-file').files?.[0] || null;
       const currentImageUrl = document.getElementById('store-current-image-url').value;
       const selectedPreset = document.getElementById('store-image-select').value;
+      const existingStore = editId ? allStores.find((s) => s.id === editId) : null;
       const payload = {
         name: document.getElementById('store-name-input').value.trim(),
         category: document.getElementById('store-category-input').value.trim(),
         address: document.getElementById('store-address-input').value.trim(),
-        sample_distance_km: Number(document.getElementById('store-distance-input').value),
+        sample_distance_km: Number(existingStore?.sample_distance_km ?? 0),
         image_url: (editId && currentImageUrl && !usePresetOverride) ? currentImageUrl : selectedPreset,
         lat: latRaw === '' ? null : Number(latRaw),
         lng: lngRaw === '' ? null : Number(lngRaw)
       };
 
-      if (!payload.name || !payload.category || !payload.address || !Number.isFinite(payload.sample_distance_km) || payload.sample_distance_km < 0) {
-        showFeedback('store-feedback', 'error', 'Fill in store name, category, address, and a valid distance.');
+      if (!payload.name || !payload.category || !payload.address) {
+        showFeedback('store-feedback', 'error', 'Fill in store name, category, and address.');
         return;
       }
       if ((payload.lat !== null && (!Number.isFinite(payload.lat) || payload.lat < -90 || payload.lat > 90)) ||
