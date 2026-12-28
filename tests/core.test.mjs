@@ -10,7 +10,10 @@ import {
   validateQrFile,
   validateReceiptInput,
   sanitizeNextPage,
-  parseMapLocation
+  parseMapLocation,
+  isOffCampusArea,
+  validateGoogleMapsLink,
+  buildGoogleMapsNavigateUrl
 } from '../js/core.js';
 
 // Fee calculation: standard example from project brief
@@ -138,5 +141,68 @@ assert.match(shortUrl.error, /Short Google Maps links/i);
 
 assert.equal(parseMapLocation('999, 103.0').ok, false);
 assert.equal(parseMapLocation('not a map link').ok, false);
+
+// Off-campus area detection
+assert.equal(isOffCampusArea('Taman Manis (Off-Campus)'), true);
+assert.equal(isOffCampusArea('Pekan Parit Raja (off-campus)'), true);
+assert.equal(isOffCampusArea('Kolej Kediaman Tun Dr. Ismail'), false);
+assert.equal(isOffCampusArea(''), false);
+
+// Google Maps share link validation
+assert.equal(validateGoogleMapsLink('').ok, false);
+assert.equal(validateGoogleMapsLink('https://maps.app.goo.gl/abc123XYZ').ok, true);
+assert.equal(validateGoogleMapsLink('https://goo.gl/maps/abc123XYZ').ok, true);
+assert.equal(validateGoogleMapsLink('https://www.google.com/maps/place/Taman+Manis/@1.8698,103.1197,17z').ok, true);
+assert.equal(validateGoogleMapsLink('https://maps.google.com/?q=1.8698,103.1197').ok, true);
+assert.equal(validateGoogleMapsLink('https://maps.google.com.my/?q=1.8698,103.1197').ok, true);
+assert.equal(validateGoogleMapsLink('https://m.google.com/maps/search/?api=1&query=1.8698,103.1197').ok, true);
+assert.equal(validateGoogleMapsLink('http://maps.app.goo.gl/abc123XYZ').ok, false);
+assert.equal(validateGoogleMapsLink('javascript:alert(1)').ok, false);
+assert.equal(validateGoogleMapsLink('https://evil.example/maps/place/foo').ok, false);
+assert.equal(validateGoogleMapsLink('https://www.google.com/search?q=parit+raja').ok, false);
+assert.equal(validateGoogleMapsLink('https://maps.app.goo.gl/').ok, false);
+assert.equal(validateGoogleMapsLink('https://maps.app.goo.gl/' + 'a'.repeat(500)).ok, false);
+
+// Google Maps navigation URL builder
+assert.equal(
+  buildGoogleMapsNavigateUrl('https://www.google.com/maps/place/Taman+Manis/@1.8600,103.0700,17z/data=!3m1!4b1!8m2!3d1.869812!4d103.119745'),
+  'https://www.google.com/maps/dir/?api=1&destination=1.869812,103.119745&travelmode=driving'
+);
+assert.equal(
+  buildGoogleMapsNavigateUrl('https://maps.app.goo.gl/abc123XYZ'),
+  'https://maps.app.goo.gl/abc123XYZ'
+);
+assert.equal(buildGoogleMapsNavigateUrl('javascript:alert(1)'), null);
+assert.equal(buildGoogleMapsNavigateUrl('https://evil.example/maps'), null);
+
+// Off-campus order payload requires valid Google Maps link
+assert.equal(validateOrderPayload({
+  storeId: 'store-1',
+  deliveryCollege: 'Taman Manis (Off-Campus)',
+  deliveryNotes: 'No 12, Jalan Manis 3',
+  deliveryMapUrl: '',
+  items: [{ item_name: 'Bread', quantity: 1, unavailable_action: 'skip' }]
+}).ok, false);
+assert.equal(validateOrderPayload({
+  storeId: 'store-1',
+  deliveryCollege: 'Taman Manis (Off-Campus)',
+  deliveryNotes: 'No 12, Jalan Manis 3',
+  deliveryMapUrl: 'https://evil.example/fake',
+  items: [{ item_name: 'Bread', quantity: 1, unavailable_action: 'skip' }]
+}).ok, false);
+assert.equal(validateOrderPayload({
+  storeId: 'store-1',
+  deliveryCollege: 'Taman Manis (Off-Campus)',
+  deliveryNotes: 'No 12, Jalan Manis 3',
+  deliveryMapUrl: 'https://maps.app.goo.gl/abc123XYZ',
+  items: [{ item_name: 'Bread', quantity: 1, unavailable_action: 'skip' }]
+}).ok, true);
+assert.equal(validateOrderPayload({
+  storeId: 'store-1',
+  deliveryCollege: 'Kolej Kediaman Tun Dr. Ismail',
+  deliveryNotes: 'Block A, Room 204',
+  deliveryMapUrl: 'https://evil.example/not-maps',
+  items: [{ item_name: 'Bread', quantity: 1, unavailable_action: 'skip' }]
+}).ok, false);
 
 console.log('ALL_CORE_TESTS_PASSED');

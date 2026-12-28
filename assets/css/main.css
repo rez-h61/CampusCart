@@ -379,6 +379,10 @@ main {
   transform: translateY(1px);
 }
 
+.btn svg {
+  flex-shrink: 0;
+}
+
 .btn-primary {
   background: var(--brand-crimson);
   color: var(--ink-on-dark);

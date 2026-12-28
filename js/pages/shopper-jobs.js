@@ -70,7 +70,7 @@ async function loadJobs() {
           <div class="order-card-footer">
             <div class="order-meta tabular">
               Offered Shopping Fee: <strong>${formatRM(job.shopping_fee)}</strong>
-              <div>Customer phone and exact drop-off notes unlock after acceptance.</div>
+              <div>Customer phone, exact drop-off notes, and map link unlock after acceptance.</div>
             </div>
             <button type="button" class="btn btn-primary accept-job-btn" data-job-id="${escapeHtml(job.id)}" data-job-code="${escapeHtml(job.order_code)}">Accept Job</button>
           </div>

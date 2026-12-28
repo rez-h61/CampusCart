@@ -4,7 +4,8 @@ import {
   getOrderStepIndex,
   formatRM,
   validateReceiptInput,
-  escapeHtml
+  escapeHtml,
+  buildGoogleMapsNavigateUrl
 } from '../core.js';
 import { requireAuth, getCurrentProfile } from '../supabase-client.js';
 import { initNav } from '../nav.js';
@@ -184,6 +185,7 @@ async function loadOrder() {
     }).join('');
 
     const hasActualCost = order.actual_item_cost !== null;
+    const deliveryNavUrl = buildGoogleMapsNavigateUrl(order.delivery_map_url);
     const finalTotalText = order.order_status === 'Cancelled'
       ? 'Cancelled'
       : hasActualCost
@@ -252,6 +254,20 @@ async function loadOrder() {
           </details>`
         : '';
 
+      const isReadyForNav = (order.order_status === 'Shopping' && hasActualCost) || order.order_status === 'Delivering';
+      const navButtonHtml = deliveryNavUrl
+        ? `<div class="detail-stack mt-sm" style="gap:0.35rem;">
+            <a href="${escapeHtml(deliveryNavUrl)}" target="_blank" rel="noopener noreferrer" class="btn ${isReadyForNav ? 'btn-cobalt' : 'btn-secondary'} w-full">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 1 1 13 0C18.5 15.4 12 21 12 21Z"></path>
+                <circle cx="12" cy="10.5" r="2.5"></circle>
+              </svg>
+              <span>Open in Google Maps</span>
+            </a>
+            ${isReadyForNav ? '<p class="field-hint" style="margin:0;">Opens customer\'s pin in Google Maps so you can tap Start.</p>' : ''}
+          </div>`
+        : '';
+
       shopperPanelHtml = `
         <div class="card">
           <h2 class="section-heading">Shopper Controls</h2>
@@ -261,6 +277,7 @@ async function loadOrder() {
             <div class="order-meta">Phone: ${escapeHtml(customerProfile?.phone || 'Not provided')}</div>
             <div class="order-meta">College: ${escapeHtml(order.delivery_college)}</div>
             <div class="order-meta">Notes: ${escapeHtml(order.delivery_notes || 'None')}</div>
+            ${navButtonHtml}
           </div>
           <div class="detail-stack mt-md">
             ${nextStepBtnHtml}
@@ -307,6 +324,7 @@ async function loadOrder() {
         <div class="card">
           <h2 class="section-heading">Payment &amp; Handover</h2>
           ${shopperProfile ? `<p class="inline-note">Assigned shopper: <strong>${escapeHtml(shopperProfile.full_name)}</strong></p>` : '<p class="inline-note">Waiting for a student shopper to accept this request.</p>'}
+          ${deliveryNavUrl ? `<p class="inline-note mt-sm">Delivery map pin: <a href="${escapeHtml(deliveryNavUrl)}" target="_blank" rel="noopener noreferrer">Open saved Google Maps link</a></p>` : ''}
           ${qrBoxHtml}
           ${confirmReceivedHtml}
           ${pendingCancelHtml}

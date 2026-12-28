@@ -99,3 +99,13 @@ Selepas `001_initial_schema.sql` berjaya:
 1. Buka **SQL Editor** -> **New query** di Supabase.
 2. Copy dan paste semua isi fail `supabase/migrations/006_notifications_and_messages.sql`, kemudian tekan **Run**.
 3. Skrip ini mencipta table `notifications` & `support_messages` bersama trigger automatik apabila order berubah status, resit direkod, bayaran disahkan, barang ganti dicadang/dijawab, atau Admin membalas mesej dari tab **Messages**.
+
+## Langkah 14: Zon Penghantaran Luar Kampus & Alamat Wajib (`007_delivery_zones_scope.sql`)
+1. Buka **SQL Editor** -> **New query** di Supabase.
+2. Copy dan paste semua isi fail `supabase/migrations/007_delivery_zones_scope.sql`, kemudian tekan **Run**.
+3. Skrip ini mengemas kini senarai zon luar kampus Parit Raja (`Taman Universiti`, `Pekan Parit Raja`, `Taman Manis`) dan mewajibkan ruangan alamat / nota penghantaran (3 hingga 300 aksara) semasa menghantar pesanan.
+
+## Langkah 15: Pautan Lokasi Google Maps Wajib Untuk Off-Campus (`008_offcampus_map_link.sql`)
+1. Buka **SQL Editor** -> **New query** di Supabase.
+2. Copy dan paste semua isi fail `supabase/migrations/008_offcampus_map_link.sql`, kemudian tekan **Run**.
+3. Skrip ini menambah kolum `delivery_map_url` pada table `orders` dan mengemas kini fungsi `create_order_with_items` supaya pautan Google Maps (`https://...`) wajib diisi untuk semua pesanan luar kampus (`Off-Campus`). Pautan ini hanya didedahkan kepada shopper selepas mereka menerima pesanan tersebut.

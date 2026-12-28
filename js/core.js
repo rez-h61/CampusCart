@@ -70,17 +70,100 @@ export function calculateShopperEarnings(orders) {
   return roundMoney(total);
 }
 
+export function isOffCampusArea(collegeName) {
+  return String(collegeName || '').toLowerCase().includes('off-campus');
+}
+
+export function validateGoogleMapsLink(rawUrl) {
+  const text = String(rawUrl || '').trim();
+  if (!text) {
+    return {
+      ok: false,
+      url: '',
+      error: 'Please paste a Google Maps share link for off-campus delivery.'
+    };
+  }
+  if (text.length > 500) {
+    return {
+      ok: false,
+      url: '',
+      error: 'Google Maps link must be 500 characters or fewer.'
+    };
+  }
+
+  let parsed;
+  try {
+    parsed = new URL(text);
+  } catch {
+    return {
+      ok: false,
+      url: '',
+      error: 'Please paste a valid https:// Google Maps link (e.g. from Google Maps Share > Copy link).'
+    };
+  }
+
+  if (parsed.protocol !== 'https:') {
+    return {
+      ok: false,
+      url: '',
+      error: 'Please paste a valid https:// Google Maps link (e.g. from Google Maps Share > Copy link).'
+    };
+  }
+
+  const host = parsed.hostname.toLowerCase();
+  const path = parsed.pathname;
+  const isAllowed =
+    (host === 'maps.app.goo.gl' && path.length > 1) ||
+    (host === 'goo.gl' && path.toLowerCase().startsWith('/maps/') && path.length > 6) ||
+    /^maps\.google\.[a-z]{2,3}(?:\.[a-z]{2})?$/.test(host) ||
+    (/^(?:www\.|m\.)?google\.[a-z]{2,3}(?:\.[a-z]{2})?$/.test(host) && /^\/maps(?:\/|$)/i.test(path));
+
+  if (!isAllowed) {
+    return {
+      ok: false,
+      url: '',
+      error: 'Please paste a valid https:// Google Maps link (e.g. from Google Maps Share > Copy link).'
+    };
+  }
+
+  return { ok: true, url: parsed.toString(), error: '' };
+}
+
+export function buildGoogleMapsNavigateUrl(rawUrl) {
+  const check = validateGoogleMapsLink(rawUrl);
+  if (!check.ok) return null;
+
+  const parsed = parseMapLocation(check.url);
+  if (parsed.ok) {
+    return `https://www.google.com/maps/dir/?api=1&destination=${parsed.lat},${parsed.lng}&travelmode=driving`;
+  }
+
+  return check.url;
+}
+
 export function validateOrderPayload(payload) {
   const errors = [];
   const storeId = String(payload?.storeId || '').trim();
   const deliveryCollege = String(payload?.deliveryCollege || '').trim();
   const deliveryNotes = String(payload?.deliveryNotes || '').trim();
+  const deliveryMapUrl = String(payload?.deliveryMapUrl || '').trim();
   const items = Array.isArray(payload?.items) ? payload.items : [];
 
   if (!storeId) errors.push('Please select a preferred store.');
   if (!deliveryCollege) errors.push('Please select a delivery college or area.');
   if (deliveryNotes.length < 3 || deliveryNotes.length > 300) {
     errors.push('Please enter your block/room or off-campus house address (3 to 300 characters).');
+  }
+  if (isOffCampusArea(deliveryCollege)) {
+    const mapCheck = validateGoogleMapsLink(deliveryMapUrl);
+    if (!mapCheck.ok) {
+      errors.push(mapCheck.error);
+    }
+  } else if (deliveryMapUrl) {
+    const mapCheck = validateGoogleMapsLink(deliveryMapUrl);
+    if (!mapCheck.ok) {
+      errors.push(mapCheck.error);
+    }
   }
   if (items.length === 0) {
     errors.push('Add at least one item to your shopping list.');

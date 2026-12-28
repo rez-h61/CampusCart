@@ -1,5 +1,5 @@
 import { ITEM_UNITS, isSupabaseConfigured } from '../config.js';
-import { calculateShoppingFee, formatRM, validateOrderPayload, escapeHtml } from '../core.js';
+import { calculateShoppingFee, formatRM, validateOrderPayload, escapeHtml, isOffCampusArea } from '../core.js';
 import { requireAuth, fetchStoresAndFees, fetchColleges, getCurrentProfile } from '../supabase-client.js';
 import { getRoadRoute, renderRouteMap } from '../routing.js';
 import { initNav } from '../nav.js';
@@ -17,19 +17,29 @@ function showFeedback(type, message) {
   box.textContent = message;
 }
 
-function updateNotesPlaceholder(collegeName) {
+function updateDeliveryFields(collegeName) {
   const notesEl = document.getElementById('order-notes');
-  if (!notesEl) return;
-  const isOffCampus = String(collegeName || '').toLowerCase().includes('off-campus');
-  notesEl.placeholder = isOffCampus
-    ? 'Full house/unit number, street name, and nearby landmark'
-    : 'Block, room number, or preferred college drop-off point';
+  const mapField = document.getElementById('order-map-field');
+  const mapInput = document.getElementById('order-map-url');
+  const isOffCampus = isOffCampusArea(collegeName);
+
+  if (notesEl) {
+    notesEl.placeholder = isOffCampus
+      ? 'Full house/unit number, street name, and nearby landmark'
+      : 'Block, room number, or preferred college drop-off point';
+  }
+  if (mapField) {
+    mapField.classList.toggle('hidden', !isOffCampus);
+  }
+  if (mapInput) {
+    mapInput.required = isOffCampus;
+  }
 }
 
 async function updateSummary() {
   const storeSelect = document.getElementById('order-store');
   const college = document.getElementById('order-college').value;
-  updateNotesPlaceholder(college);
+  updateDeliveryFields(college);
   const store = stores.find((s) => String(s.id) === storeSelect.value);
   if (!store) return;
 
@@ -207,6 +217,9 @@ async function init() {
         storeId: storeSelect.value,
         deliveryCollege: collegeSelect.value,
         deliveryNotes: document.getElementById('order-notes').value.trim(),
+        deliveryMapUrl: isOffCampusArea(collegeSelect.value)
+          ? document.getElementById('order-map-url').value.trim()
+          : '',
         items: collectItems()
       };
 
@@ -224,12 +237,21 @@ async function init() {
           p_store_id: payload.storeId,
           p_delivery_college: payload.deliveryCollege,
           p_delivery_notes: payload.deliveryNotes,
-          p_items: payload.items
+          p_items: payload.items,
+          p_delivery_map_url: payload.deliveryMapUrl || null
         };
         if (activeRoute?.source === 'osrm') {
           rpcArgs.p_distance_km = activeRoute.distanceKm;
         }
         let { data: result, error } = await auth.supabase.rpc('create_order_with_items', rpcArgs);
+        // Backwards compatible fallback if migration 008 has not been run in Supabase yet
+        if (error && /p_delivery_map_url|could not find the function/i.test(error.message || '')) {
+          if (payload.deliveryMapUrl) {
+            throw new Error('Database update required for off-campus Google Maps links. Please run supabase/migrations/008_offcampus_map_link.sql in Supabase SQL Editor.');
+          }
+          delete rpcArgs.p_delivery_map_url;
+          ({ data: result, error } = await auth.supabase.rpc('create_order_with_items', rpcArgs));
+        }
         // Backwards compatible fallback if migration 003 has not been run in Supabase yet
         if (error && rpcArgs.p_distance_km !== undefined && /p_distance_km|could not find the function/i.test(error.message || '')) {
           delete rpcArgs.p_distance_km;
