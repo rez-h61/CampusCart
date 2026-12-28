@@ -1,6 +1,6 @@
 import { isSupabaseConfigured } from '../config.js';
 import { formatRM, calculateShopperEarnings, escapeHtml, isOffCampusArea } from '../core.js';
-import { requireAuth, getCurrentProfile } from '../supabase-client.js';
+import { requireAuth, getCurrentProfile, runAutoCompleteSweep } from '../supabase-client.js';
 import { initNav } from '../nav.js';
 
 function statusBadgeClass(status) {
@@ -41,6 +41,8 @@ async function init() {
       `;
       return;
     }
+
+    await runAutoCompleteSweep(authCtx.supabase);
 
     const { data: jobs, error } = await authCtx.supabase
       .from('orders')

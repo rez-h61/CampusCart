@@ -1,6 +1,6 @@
 import { isSupabaseConfigured } from '../config.js';
 import { formatRM, escapeHtml } from '../core.js';
-import { requireAuth } from '../supabase-client.js';
+import { requireAuth, runAutoCompleteSweep } from '../supabase-client.js';
 import { initNav } from '../nav.js';
 
 let authCtx = null;
@@ -28,6 +28,7 @@ async function loadOrders() {
   `;
 
   try {
+    await runAutoCompleteSweep(authCtx.supabase);
     const { data: orders, error } = await authCtx.supabase
       .from('orders')
       .select(`

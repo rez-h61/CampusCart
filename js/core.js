@@ -16,6 +16,35 @@ const ALLOWED_NEXT_PAGES = new Set([
 ]);
 
 export const ORDER_STEPS = ['Pending', 'Accepted', 'Shopping', 'Delivering', 'Delivered', 'Completed'];
+export const AUTO_COMPLETE_HOURS = 3;
+
+export function getAutoCompleteInfo(order, nowMs = Date.now()) {
+  if (order?.order_status !== 'Delivered') return null;
+  const rawTs = order.delivered_at || order.updated_at;
+  if (!rawTs) return null;
+  const deliveredMs = Date.parse(rawTs);
+  if (!Number.isFinite(deliveredMs)) return null;
+
+  const deadlineMs = deliveredMs + AUTO_COMPLETE_HOURS * 60 * 60 * 1000;
+  const remainingMs = Math.max(0, deadlineMs - nowMs);
+  const isDue = remainingMs === 0;
+
+  let remainingText = 'shortly';
+  if (!isDue) {
+    const totalMinutes = Math.ceil(remainingMs / 60000);
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+    if (hours > 0 && minutes > 0) {
+      remainingText = `${hours}h ${minutes}m`;
+    } else if (hours > 0) {
+      remainingText = `${hours}h`;
+    } else {
+      remainingText = `${minutes}m`;
+    }
+  }
+
+  return { deadlineMs, remainingMs, isDue, remainingText };
+}
 
 function roundMoney(value) {
   return Math.round((value + Number.EPSILON) * 100) / 100;

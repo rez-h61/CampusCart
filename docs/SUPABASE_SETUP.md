@@ -109,3 +109,8 @@ Selepas `001_initial_schema.sql` berjaya:
 1. Buka **SQL Editor** -> **New query** di Supabase.
 2. Copy dan paste semua isi fail `supabase/migrations/008_offcampus_map_link.sql`, kemudian tekan **Run**.
 3. Skrip ini menambah kolum `delivery_map_url` pada table `orders` dan mengemas kini fungsi `create_order_with_items` supaya pautan Google Maps (`https://...`) wajib diisi untuk semua pesanan luar kampus (`Off-Campus`). Pautan ini hanya didedahkan kepada shopper selepas mereka menerima pesanan tersebut.
+
+## Langkah 16: Auto-Complete Pesanan Selepas 3 Jam (`009_auto_complete_delivered.sql`)
+1. Buka **SQL Editor** -> **New query** di Supabase.
+2. Copy dan paste semua isi fail `supabase/migrations/009_auto_complete_delivered.sql`, kemudian tekan **Run**.
+3. Skrip ini menambah kolum `delivered_at`, trigger penetapan masa penghantaran, fungsi `auto_complete_delivered_orders()` (dipanggil automatik bila halaman pesanan dibuka, serta dijadualkan setiap 15 minit jika `pg_cron` aktif), dan membenarkan pelanggan tanda bayaran lewat walaupun order sudah auto-complete.

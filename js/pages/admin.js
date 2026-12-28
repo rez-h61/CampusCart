@@ -1,6 +1,6 @@
 import { isSupabaseConfigured } from '../config.js';
 import { formatRM, escapeHtml, parseMapLocation, validateQrFile } from '../core.js';
-import { requireAuth, getCurrentProfile } from '../supabase-client.js';
+import { requireAuth, getCurrentProfile, runAutoCompleteSweep } from '../supabase-client.js';
 import { initNav } from '../nav.js';
 
 let authCtx = null;
@@ -90,6 +90,7 @@ function resetCollegeForm() {
 }
 
 async function refreshData() {
+  await runAutoCompleteSweep(authCtx.supabase);
   const [usersRes, storesRes, feesRes, ordersRes, collegesRes, messagesRes] = await Promise.all([
     authCtx.supabase.from('profiles').select('id, full_name, phone, default_college, role, is_shopper, is_active, created_at').order('created_at', { ascending: false }),
     authCtx.supabase.from('stores').select('*').order('name', { ascending: true }),

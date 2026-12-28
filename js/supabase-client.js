@@ -115,6 +115,17 @@ function buildFallbackColleges() {
   }));
 }
 
+export async function runAutoCompleteSweep(supabase) {
+  if (!supabase) return 0;
+  try {
+    const { data, error } = await supabase.rpc('auto_complete_delivered_orders');
+    if (error) return 0;
+    return Number.isFinite(Number(data)) ? Number(data) : 0;
+  } catch {
+    return 0;
+  }
+}
+
 export async function fetchColleges() {
   if (!isSupabaseConfigured()) {
     return { colleges: buildFallbackColleges(), source: 'sample' };

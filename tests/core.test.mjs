@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import {
   ORDER_STEPS,
+  AUTO_COMPLETE_HOURS,
+  getAutoCompleteInfo,
   getOrderStepIndex,
   calculateShoppingFee,
   calculateShopperEarnings,
@@ -40,6 +42,23 @@ assert.equal(ORDER_STEPS.length, 6);
 assert.equal(getOrderStepIndex('Pending'), 0);
 assert.equal(getOrderStepIndex('Completed'), 5);
 assert.equal(getOrderStepIndex('Cancelled'), -1);
+
+// 3-hour auto-complete helper
+assert.equal(AUTO_COMPLETE_HOURS, 3);
+const fixedNow = Date.parse('2026-12-28T10:00:00Z');
+assert.equal(getAutoCompleteInfo({ order_status: 'Delivering', delivered_at: '2026-12-28T09:00:00Z' }, fixedNow), null);
+const ac15m = getAutoCompleteInfo({ order_status: 'Delivered', delivered_at: '2026-12-28T09:45:00Z' }, fixedNow);
+assert.equal(ac15m.isDue, false);
+assert.equal(ac15m.remainingText, '2h 45m');
+const ac2h30m = getAutoCompleteInfo({ order_status: 'Delivered', delivered_at: '2026-12-28T07:30:00Z' }, fixedNow);
+assert.equal(ac2h30m.isDue, false);
+assert.equal(ac2h30m.remainingText, '30m');
+const acDue = getAutoCompleteInfo({ order_status: 'Delivered', delivered_at: '2026-12-28T06:59:00Z' }, fixedNow);
+assert.equal(acDue.isDue, true);
+assert.equal(acDue.remainingText, 'shortly');
+const acFallback = getAutoCompleteInfo({ order_status: 'Delivered', delivered_at: null, updated_at: '2026-12-28T09:00:00Z' }, fixedNow);
+assert.equal(acFallback.isDue, false);
+assert.equal(acFallback.remainingText, '2h');
 
 // Shopper confirmed earnings (Completed + Paid only)
 assert.equal(calculateShopperEarnings([

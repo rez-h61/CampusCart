@@ -2,6 +2,7 @@ import { isSupabaseConfigured, STORE_FALLBACK_COORDS, COLLEGE_COORDS } from '../
 import {
   ORDER_STEPS,
   getOrderStepIndex,
+  getAutoCompleteInfo,
   formatRM,
   validateReceiptInput,
   escapeHtml,
@@ -10,7 +11,7 @@ import {
   buildGoogleMapsNavigateUrl,
   buildGoogleMapsCoordsUrl
 } from '../core.js';
-import { requireAuth, getCurrentProfile, fetchColleges } from '../supabase-client.js';
+import { requireAuth, getCurrentProfile, fetchColleges, runAutoCompleteSweep } from '../supabase-client.js';
 import { getRoadRoute, renderRouteMap } from '../routing.js';
 import { initNav, setActiveNav } from '../nav.js';
 
@@ -75,6 +76,7 @@ async function loadOrder() {
   content.classList.add('hidden');
 
   try {
+    await runAutoCompleteSweep(authCtx.supabase);
     let orderRes = await authCtx.supabase
       .from('orders')
       .select(`
@@ -217,6 +219,7 @@ async function loadOrder() {
     }).join('');
 
     const hasActualCost = order.actual_item_cost !== null;
+    const autoCompleteInfo = getAutoCompleteInfo(order);
     const offCampus = isOffCampusArea(order.delivery_college);
     const sharedMapUrl = buildGoogleMapsNavigateUrl(order.delivery_map_url);
     const storeFallback = STORE_FALLBACK_COORDS[order.stores?.name] || null;
@@ -270,6 +273,8 @@ async function loadOrder() {
           ${hasActualCost ? '' : '<p class="field-hint">Record actual item cost and receipt first to unlock delivery.</p>'}`;
       } else if (order.order_status === 'Delivering') {
         nextStepBtnHtml = '<button type="button" id="btn-mark-delivered" class="btn btn-primary w-full">Mark as Delivered</button>';
+      } else if (order.order_status === 'Delivered') {
+        nextStepBtnHtml = `<p class="field-hint" style="margin:0;">Waiting for customer confirmation.${autoCompleteInfo ? ` Auto-completes in ${autoCompleteInfo.remainingText} if no action is taken.` : ' Auto-completes 3 hours after delivery.'}</p>`;
       }
 
       const canRecordCost = ['Accepted', 'Shopping', 'Delivering'].includes(order.order_status);
@@ -351,7 +356,7 @@ async function loadOrder() {
               <div class="route-stop-label">Stop 2: Customer delivery details</div>
               <div class="order-meta">Name: ${escapeHtml(customerProfile?.full_name || 'Student')}</div>
               <div class="order-meta">Phone: ${escapeHtml(customerProfile?.phone || 'Not provided')}</div>
-              <div class="order-meta">Area: ${escapeHtml(order.delivery_college)} (${offCampus ? 'Off-Campus' : 'On-Campus'})</div>
+              <div class="order-meta">Area: ${escapeHtml(order.delivery_college)}${offCampus ? '' : ' (On-Campus)'}</div>
               <div class="order-meta">Notes: ${escapeHtml(order.delivery_notes || 'None')}</div>
               <div class="order-meta">Pin: ${escapeHtml(dropoffPinLabel)}</div>
               ${dropoffNavBtnHtml}
@@ -390,7 +395,7 @@ async function loadOrder() {
       const confirmReceivedHtml = order.order_status === 'Delivered'
         ? `<div class="mt-md">
             <button type="button" id="btn-confirm-received" class="btn btn-primary w-full">Order Received (Complete Order)</button>
-            <p class="field-hint mt-sm">Press once the items are physically in your hand.</p>
+            <p class="field-hint mt-sm">Press once the items are physically in your hand.${autoCompleteInfo ? ` Auto-completes in ${autoCompleteInfo.remainingText} if no action is taken.` : ' Auto-completes 3 hours after delivery if no action is taken.'}</p>
           </div>`
         : '';
 
