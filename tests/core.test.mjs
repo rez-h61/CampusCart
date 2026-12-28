@@ -13,7 +13,8 @@ import {
   parseMapLocation,
   isOffCampusArea,
   validateGoogleMapsLink,
-  buildGoogleMapsNavigateUrl
+  buildGoogleMapsNavigateUrl,
+  buildGoogleMapsCoordsUrl
 } from '../js/core.js';
 
 // Fee calculation: standard example from project brief
@@ -174,6 +175,26 @@ assert.equal(
 );
 assert.equal(buildGoogleMapsNavigateUrl('javascript:alert(1)'), null);
 assert.equal(buildGoogleMapsNavigateUrl('https://evil.example/maps'), null);
+
+// Coordinate-based Google Maps navigation URL builder
+assert.equal(
+  buildGoogleMapsCoordsUrl(1.8648123, 103.0735419),
+  'https://www.google.com/maps/dir/?api=1&destination=1.864812,103.073542&travelmode=driving'
+);
+assert.equal(
+  buildGoogleMapsCoordsUrl(0, 0, '99 Speedmart, Taman Universiti'),
+  'https://www.google.com/maps/dir/?api=1&destination=99%20Speedmart%2C%20Taman%20Universiti&travelmode=driving'
+);
+assert.equal(
+  buildGoogleMapsCoordsUrl(null, undefined, 'Kolej Kediaman Perwira, UTHM Parit Raja'),
+  'https://www.google.com/maps/dir/?api=1&destination=Kolej%20Kediaman%20Perwira%2C%20UTHM%20Parit%20Raja&travelmode=driving'
+);
+assert.equal(
+  buildGoogleMapsCoordsUrl('invalid', 'coords', 'Mini Mart Siswa'),
+  'https://www.google.com/maps/dir/?api=1&destination=Mini%20Mart%20Siswa&travelmode=driving'
+);
+assert.equal(buildGoogleMapsCoordsUrl(999, 103.0, ''), null);
+assert.equal(buildGoogleMapsCoordsUrl(null, null, '   '), null);
 
 // Off-campus order payload requires valid Google Maps link
 assert.equal(validateOrderPayload({

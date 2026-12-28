@@ -1,5 +1,5 @@
 import { isSupabaseConfigured } from '../config.js';
-import { formatRM, calculateShopperEarnings, escapeHtml } from '../core.js';
+import { formatRM, calculateShopperEarnings, escapeHtml, isOffCampusArea } from '../core.js';
 import { requireAuth, getCurrentProfile } from '../supabase-client.js';
 import { initNav } from '../nav.js';
 
@@ -96,6 +96,8 @@ async function init() {
 
     listEl.innerHTML = sorted.map((job) => {
       const storeName = job.stores?.name || 'Selected store';
+      const offCampus = isOffCampusArea(job.delivery_college);
+      const distanceText = Number(job.distance_km).toFixed(1);
       const itemCount = (job.order_items || []).length;
       const created = new Date(job.created_at).toLocaleDateString('en-MY', {
         day: 'numeric',
@@ -113,9 +115,10 @@ async function init() {
           <div class="order-card-top">
             <div>
               <div class="order-code">${escapeHtml(job.order_code)}</div>
-              <div class="order-meta">${escapeHtml(storeName)} to ${escapeHtml(job.delivery_college)} (${itemCount} item${itemCount === 1 ? '' : 's'}, ${created})</div>
+              <div class="order-meta">${escapeHtml(storeName)} to ${escapeHtml(job.delivery_college)} (Est. ${distanceText} km, ${itemCount} item${itemCount === 1 ? '' : 's'}, ${created})</div>
             </div>
             <div class="badges">
+              <span class="badge ${offCampus ? 'badge-info' : 'badge-ok'}">${offCampus ? 'Off-Campus' : 'On-Campus'}</span>
               <span class="badge ${statusBadgeClass(job.order_status)}">${escapeHtml(job.order_status)}</span>
               <span class="badge ${paymentBadgeClass(job.payment_status)}">Payment: ${escapeHtml(job.payment_status)}</span>
             </div>

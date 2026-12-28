@@ -1,19 +1,31 @@
-import { isSupabaseConfigured } from '../config.js';
+import { isSupabaseConfigured, STORE_FALLBACK_COORDS, COLLEGE_COORDS } from '../config.js';
 import {
   ORDER_STEPS,
   getOrderStepIndex,
   formatRM,
   validateReceiptInput,
   escapeHtml,
-  buildGoogleMapsNavigateUrl
+  isOffCampusArea,
+  parseMapLocation,
+  buildGoogleMapsNavigateUrl,
+  buildGoogleMapsCoordsUrl
 } from '../core.js';
-import { requireAuth, getCurrentProfile } from '../supabase-client.js';
+import { requireAuth, getCurrentProfile, fetchColleges } from '../supabase-client.js';
+import { getRoadRoute, renderRouteMap } from '../routing.js';
 import { initNav } from '../nav.js';
 
 let authCtx = null;
 let myProfile = null;
 let orderId = null;
 let currentOrder = null;
+let colleges = [];
+
+function pinIconSvg() {
+  return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 1 1 13 0C18.5 15.4 12 21 12 21Z"></path>
+    <circle cx="12" cy="10.5" r="2.5"></circle>
+  </svg>`;
+}
 
 function showFeedback(type, message) {
   const el = document.getElementById('detail-feedback');
@@ -63,18 +75,32 @@ async function loadOrder() {
   content.classList.add('hidden');
 
   try {
-    const { data: order, error } = await authCtx.supabase
+    let orderRes = await authCtx.supabase
       .from('orders')
       .select(`
         *,
-        stores ( name, category, address ),
+        stores ( name, category, address, lat, lng ),
         order_items ( * ),
         receipts ( id, storage_path, note, created_at )
       `)
       .eq('id', orderId)
       .single();
 
-    if (error) throw error;
+    if (orderRes.error && /lat|lng|column/i.test(orderRes.error.message || '')) {
+      orderRes = await authCtx.supabase
+        .from('orders')
+        .select(`
+          *,
+          stores ( name, category, address ),
+          order_items ( * ),
+          receipts ( id, storage_path, note, created_at )
+        `)
+        .eq('id', orderId)
+        .single();
+    }
+
+    if (orderRes.error) throw orderRes.error;
+    const order = orderRes.data;
     currentOrder = order;
 
     const isCustomer = authCtx.user.id === order.customer_id;
@@ -185,7 +211,35 @@ async function loadOrder() {
     }).join('');
 
     const hasActualCost = order.actual_item_cost !== null;
-    const deliveryNavUrl = buildGoogleMapsNavigateUrl(order.delivery_map_url);
+    const offCampus = isOffCampusArea(order.delivery_college);
+    const sharedMapUrl = buildGoogleMapsNavigateUrl(order.delivery_map_url);
+    const storeFallback = STORE_FALLBACK_COORDS[order.stores?.name] || null;
+    const storeLat = Number(order.stores?.lat);
+    const storeLng = Number(order.stores?.lng);
+    const hasStoreCoords = Number.isFinite(storeLat) && Number.isFinite(storeLng) && storeLat !== 0 && storeLng !== 0;
+    const storeCoords = hasStoreCoords ? { lat: storeLat, lng: storeLng } : storeFallback;
+
+    const collegeObj = colleges.find((c) => c.name === order.delivery_college) || null;
+    const collegeFallback = COLLEGE_COORDS[order.delivery_college] || null;
+    const colLat = Number(collegeObj?.lat);
+    const colLng = Number(collegeObj?.lng);
+    const hasCollegeCoords = Number.isFinite(colLat) && Number.isFinite(colLng) && colLat !== 0 && colLng !== 0;
+    const collegeCoords = hasCollegeCoords ? { lat: colLat, lng: colLng } : collegeFallback;
+
+    const storeNavUrl = buildGoogleMapsCoordsUrl(
+      storeCoords?.lat,
+      storeCoords?.lng,
+      [order.stores?.name, order.stores?.address].filter(Boolean).join(', ')
+    );
+    const dropoffNavUrl = sharedMapUrl || buildGoogleMapsCoordsUrl(
+      collegeCoords?.lat,
+      collegeCoords?.lng,
+      `${order.delivery_college}, UTHM Parit Raja`
+    );
+    const dropoffPinLabel = sharedMapUrl
+      ? "Customer's shared Google Maps pin"
+      : (offCampus ? 'Estimated off-campus area pin' : 'Preset college location pin');
+
     const finalTotalText = order.order_status === 'Cancelled'
       ? 'Cancelled'
       : hasActualCost
@@ -254,30 +308,48 @@ async function loadOrder() {
           </details>`
         : '';
 
+      const isStoreStage = order.order_status === 'Accepted' || (order.order_status === 'Shopping' && !hasActualCost);
       const isReadyForNav = (order.order_status === 'Shopping' && hasActualCost) || order.order_status === 'Delivering';
-      const navButtonHtml = deliveryNavUrl
-        ? `<div class="detail-stack mt-sm" style="gap:0.35rem;">
-            <a href="${escapeHtml(deliveryNavUrl)}" target="_blank" rel="noopener noreferrer" class="btn ${isReadyForNav ? 'btn-cobalt' : 'btn-secondary'} w-full">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 1 1 13 0C18.5 15.4 12 21 12 21Z"></path>
-                <circle cx="12" cy="10.5" r="2.5"></circle>
-              </svg>
-              <span>Open in Google Maps</span>
+
+      const storeNavBtnHtml = storeNavUrl
+        ? `<a href="${escapeHtml(storeNavUrl)}" target="_blank" rel="noopener noreferrer" class="btn ${isStoreStage ? 'btn-cobalt' : 'btn-secondary'} w-full">
+            ${pinIconSvg()}
+            <span>Open Store in Google Maps</span>
+          </a>`
+        : '';
+
+      const dropoffNavBtnHtml = dropoffNavUrl
+        ? `<div class="detail-stack" style="gap:0.35rem;">
+            <a href="${escapeHtml(dropoffNavUrl)}" target="_blank" rel="noopener noreferrer" class="btn ${isReadyForNav ? 'btn-cobalt' : 'btn-secondary'} w-full">
+              ${pinIconSvg()}
+              <span>Open Drop-off in Google Maps</span>
             </a>
-            ${isReadyForNav ? '<p class="field-hint" style="margin:0;">Opens customer\'s pin in Google Maps so you can tap Start.</p>' : ''}
+            ${isReadyForNav ? '<p class="field-hint" style="margin:0;">Opens pin in Google Maps so you can tap Start.</p>' : ''}
           </div>`
         : '';
 
       shopperPanelHtml = `
         <div class="card">
           <h2 class="section-heading">Shopper Controls</h2>
-          <div class="detail-item-card">
-            <strong>Customer delivery details</strong>
-            <div class="order-meta">Name: ${escapeHtml(customerProfile?.full_name || 'Student')}</div>
-            <div class="order-meta">Phone: ${escapeHtml(customerProfile?.phone || 'Not provided')}</div>
-            <div class="order-meta">College: ${escapeHtml(order.delivery_college)}</div>
-            <div class="order-meta">Notes: ${escapeHtml(order.delivery_notes || 'None')}</div>
-            ${navButtonHtml}
+          <div class="detail-stack">
+            <div id="shopper-route-map" class="route-map-box" style="margin-bottom:0;" aria-label="Route from store to drop-off location">
+              <div class="route-map-fallback">Loading route preview...</div>
+            </div>
+            <div class="detail-item-card">
+              <div class="route-stop-label">Stop 1: Store pickup</div>
+              <strong>${escapeHtml(order.stores?.name || 'Selected store')}</strong>
+              <div class="order-meta">${escapeHtml(order.stores?.address || 'Address not set')}</div>
+              ${storeNavBtnHtml}
+            </div>
+            <div class="detail-item-card">
+              <div class="route-stop-label">Stop 2: Customer delivery details</div>
+              <div class="order-meta">Name: ${escapeHtml(customerProfile?.full_name || 'Student')}</div>
+              <div class="order-meta">Phone: ${escapeHtml(customerProfile?.phone || 'Not provided')}</div>
+              <div class="order-meta">Area: ${escapeHtml(order.delivery_college)} (${offCampus ? 'Off-Campus' : 'On-Campus'})</div>
+              <div class="order-meta">Notes: ${escapeHtml(order.delivery_notes || 'None')}</div>
+              <div class="order-meta">Pin: ${escapeHtml(dropoffPinLabel)}</div>
+              ${dropoffNavBtnHtml}
+            </div>
           </div>
           <div class="detail-stack mt-md">
             ${nextStepBtnHtml}
@@ -324,7 +396,7 @@ async function loadOrder() {
         <div class="card">
           <h2 class="section-heading">Payment &amp; Handover</h2>
           ${shopperProfile ? `<p class="inline-note">Assigned shopper: <strong>${escapeHtml(shopperProfile.full_name)}</strong></p>` : '<p class="inline-note">Waiting for a student shopper to accept this request.</p>'}
-          ${deliveryNavUrl ? `<p class="inline-note mt-sm">Delivery map pin: <a href="${escapeHtml(deliveryNavUrl)}" target="_blank" rel="noopener noreferrer">Open saved Google Maps link</a></p>` : ''}
+          ${sharedMapUrl ? `<p class="inline-note mt-sm">Delivery map pin: <a href="${escapeHtml(sharedMapUrl)}" target="_blank" rel="noopener noreferrer">Open saved Google Maps link</a></p>` : ''}
           ${qrBoxHtml}
           ${confirmReceivedHtml}
           ${pendingCancelHtml}
@@ -338,8 +410,9 @@ async function loadOrder() {
           <div class="badges">
             <span class="badge ${orderBadgeClass(order.order_status)}">Status: ${escapeHtml(order.order_status)}</span>
             <span class="badge ${paymentBadgeClass(order.payment_status)}">Payment: ${escapeHtml(order.payment_status)}</span>
+            <span class="badge ${offCampus ? 'badge-info' : 'badge-ok'}">${offCampus ? 'Off-Campus' : 'On-Campus'}</span>
           </div>
-          <span class="order-meta tabular">${Number(order.distance_km).toFixed(1)} km sample distance</span>
+          <span class="order-meta tabular">Est. ${Number(order.distance_km).toFixed(1)} km (store to drop-off)</span>
         </div>
         ${stepperHtml}
       </div>
@@ -392,6 +465,27 @@ async function loadOrder() {
 
     stateBox.classList.add('hidden');
     content.classList.remove('hidden');
+
+    if (isShopper) {
+      const mapEl = document.getElementById('shopper-route-map');
+      if (mapEl) {
+        const parsedPin = order.delivery_map_url ? parseMapLocation(order.delivery_map_url) : { ok: false };
+        const storeTarget = {
+          name: order.stores?.name || 'Selected store',
+          sample_distance_km: order.distance_km,
+          lat: storeCoords?.lat,
+          lng: storeCoords?.lng
+        };
+        const dropoffTarget = parsedPin.ok
+          ? { name: order.delivery_college, lat: parsedPin.lat, lng: parsedPin.lng }
+          : (collegeCoords ? { name: order.delivery_college, lat: collegeCoords.lat, lng: collegeCoords.lng } : order.delivery_college);
+
+        getRoadRoute(storeTarget, dropoffTarget).then((route) => {
+          if (currentOrder?.id !== order.id) return;
+          renderRouteMap(mapEl, storeTarget.name, order.delivery_college, route);
+        });
+      }
+    }
 
     bindOrderActions();
   } catch (err) {
@@ -675,7 +769,12 @@ async function init() {
   authCtx = await requireAuth('orders.html');
   if (!authCtx.user) return;
 
-  myProfile = await getCurrentProfile(authCtx.user.id).catch(() => null);
+  const [profileRes, collegesRes] = await Promise.all([
+    getCurrentProfile(authCtx.user.id).catch(() => null),
+    fetchColleges().catch(() => ({ colleges: [] }))
+  ]);
+  myProfile = profileRes;
+  colleges = collegesRes.colleges || [];
   document.getElementById('detail-refresh-btn').addEventListener('click', loadOrder);
   await loadOrder();
 }

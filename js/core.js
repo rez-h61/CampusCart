@@ -141,6 +141,30 @@ export function buildGoogleMapsNavigateUrl(rawUrl) {
   return check.url;
 }
 
+export function buildGoogleMapsCoordsUrl(lat, lng, fallbackQuery = '') {
+  const latNum = Number(lat);
+  const lngNum = Number(lng);
+  if (
+    lat !== null &&
+    lat !== undefined &&
+    lat !== '' &&
+    lng !== null &&
+    lng !== undefined &&
+    lng !== '' &&
+    validLatLng(latNum, lngNum) &&
+    !(latNum === 0 && lngNum === 0)
+  ) {
+    return `https://www.google.com/maps/dir/?api=1&destination=${roundCoord(latNum)},${roundCoord(lngNum)}&travelmode=driving`;
+  }
+
+  const query = String(fallbackQuery || '').trim();
+  if (query) {
+    return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(query)}&travelmode=driving`;
+  }
+
+  return null;
+}
+
 export function validateOrderPayload(payload) {
   const errors = [];
   const storeId = String(payload?.storeId || '').trim();

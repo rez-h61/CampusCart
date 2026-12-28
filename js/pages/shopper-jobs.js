@@ -1,6 +1,7 @@
 import { isSupabaseConfigured } from '../config.js';
-import { formatRM, escapeHtml } from '../core.js';
-import { requireAuth, getCurrentProfile } from '../supabase-client.js';
+import { formatRM, escapeHtml, isOffCampusArea } from '../core.js';
+import { requireAuth, getCurrentProfile, fetchStoresAndFees, fetchColleges } from '../supabase-client.js';
+import { getRoadRoute, renderRouteMap } from '../routing.js';
 import { initNav } from '../nav.js';
 
 let authCtx = null;
@@ -22,13 +23,22 @@ async function loadJobs() {
   listEl.classList.add('hidden');
 
   try {
-    const { data: jobs, error } = await authCtx.supabase.rpc('list_available_jobs');
-    if (error) throw error;
+    const [jobsRes, storesRes, collegesRes] = await Promise.all([
+      authCtx.supabase.rpc('list_available_jobs'),
+      fetchStoresAndFees().catch(() => ({ stores: [] })),
+      fetchColleges().catch(() => ({ colleges: [] }))
+    ]);
+
+    if (jobsRes.error) throw jobsRes.error;
+    const jobs = jobsRes.data || [];
+    const storesByName = new Map((storesRes.stores || []).map((s) => [s.name, s]));
+    const collegesByName = new Map((collegesRes.colleges || []).map((c) => [c.name, c]));
+    const jobsById = new Map(jobs.map((j) => [String(j.id), j]));
 
     stateBox.classList.add('hidden');
     listEl.classList.remove('hidden');
 
-    if (!jobs || jobs.length === 0) {
+    if (jobs.length === 0) {
       listEl.innerHTML = `
         <div class="state-box is-empty">
           <h3>No open jobs right now</h3>
@@ -40,6 +50,9 @@ async function loadJobs() {
     }
 
     listEl.innerHTML = jobs.map((job) => {
+      const storeObj = storesByName.get(job.store_name);
+      const offCampus = isOffCampusArea(job.delivery_college);
+      const distanceText = Number(job.distance_km).toFixed(1);
       const created = new Date(job.created_at).toLocaleDateString('en-MY', {
         day: 'numeric',
         month: 'short',
@@ -57,11 +70,40 @@ async function loadJobs() {
           <div class="order-card-top">
             <div>
               <div class="order-code">${escapeHtml(job.order_code)}</div>
-              <div class="order-meta">${escapeHtml(job.store_name)} (${escapeHtml(job.store_category)}) to ${escapeHtml(job.delivery_college)} (${created})</div>
+              <div class="order-meta">Posted ${created}</div>
             </div>
             <div class="badges">
               <span class="badge badge-warn">Pending</span>
-              <span class="badge badge-info tabular">${Number(job.distance_km).toFixed(1)} km sample</span>
+              <span class="badge ${offCampus ? 'badge-info' : 'badge-ok'}">${offCampus ? 'Off-Campus' : 'On-Campus'}</span>
+              <span class="badge badge-info tabular">Est. ${distanceText} km</span>
+            </div>
+          </div>
+
+          <div class="job-route-strip">
+            <div class="route-stop">
+              <span class="route-dot route-dot-store" aria-hidden="true"></span>
+              <div>
+                <div class="route-stop-label">Buy at</div>
+                <div class="route-stop-name">${escapeHtml(job.store_name)}</div>
+                <div class="route-stop-meta">${escapeHtml(storeObj?.address || job.store_category)}</div>
+              </div>
+            </div>
+            <div class="route-stop">
+              <span class="route-dot route-dot-dropoff" aria-hidden="true"></span>
+              <div>
+                <div class="route-stop-label">Deliver to</div>
+                <div class="route-stop-name">${escapeHtml(job.delivery_college)}</div>
+                <div class="route-stop-meta">${offCampus ? 'Off-campus area (exact house pin unlocks after acceptance)' : 'Preset campus college drop-off'}</div>
+              </div>
+            </div>
+            <div class="job-route-bar">
+              <span class="order-meta tabular">Est. route: <strong>${distanceText} km</strong> (store to drop-off)</span>
+              <button type="button" class="btn btn-secondary btn-sm preview-route-btn" data-job-id="${escapeHtml(job.id)}" aria-expanded="false" aria-controls="route-preview-${escapeHtml(job.id)}">Preview route</button>
+            </div>
+            <div id="route-preview-${escapeHtml(job.id)}" class="route-preview-panel hidden">
+              <div class="route-map-box" aria-label="Estimated route from store to delivery area">
+                <div class="route-map-fallback">Loading route preview...</div>
+              </div>
             </div>
           </div>
 
@@ -77,6 +119,34 @@ async function loadJobs() {
         </article>
       `;
     }).join('');
+
+    listEl.querySelectorAll('.preview-route-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const jobId = btn.dataset.jobId;
+        const panel = document.getElementById(`route-preview-${jobId}`);
+        if (!panel) return;
+
+        const willOpen = panel.classList.contains('hidden');
+        panel.classList.toggle('hidden', !willOpen);
+        btn.setAttribute('aria-expanded', String(willOpen));
+        btn.textContent = willOpen ? 'Hide route' : 'Preview route';
+
+        if (!willOpen || panel.dataset.loaded === 'true') return;
+
+        const job = jobsById.get(String(jobId));
+        if (!job) return;
+        const mapBox = panel.querySelector('.route-map-box');
+        const storeObj = storesByName.get(job.store_name) || {
+          name: job.store_name,
+          sample_distance_km: job.distance_km
+        };
+        const collegeObj = collegesByName.get(job.delivery_college) || job.delivery_college;
+
+        panel.dataset.loaded = 'true';
+        const route = await getRoadRoute(storeObj, collegeObj);
+        await renderRouteMap(mapBox, job.store_name, job.delivery_college, route);
+      });
+    });
 
     listEl.querySelectorAll('.accept-job-btn').forEach((btn) => {
       btn.addEventListener('click', async () => {
