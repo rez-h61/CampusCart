@@ -8,6 +8,7 @@ import {
   calculateShopperEarnings,
   formatRM,
   validateOrderPayload,
+  validateUthmEmail,
   escapeHtml,
   validateQrFile,
   validateReceiptInput,
@@ -244,5 +245,17 @@ assert.equal(validateOrderPayload({
   deliveryMapUrl: 'https://evil.example/not-maps',
   items: [{ item_name: 'Bread', quantity: 1, unavailable_action: 'skip' }]
 }).ok, false);
+
+// UTHM email domain restriction (new registrations)
+assert.equal(validateUthmEmail('ai250163@student.uthm.edu.my').ok, true);
+assert.equal(validateUthmEmail('AI250163@STUDENT.UTHM.EDU.MY').email, 'ai250163@student.uthm.edu.my');
+assert.equal(validateUthmEmail('zanes@uthm.edu.my').ok, true);
+assert.equal(validateUthmEmail('mohd.zanes@uthm.edu.my').ok, true);
+assert.equal(validateUthmEmail('user@gmail.com').ok, false);
+assert.equal(validateUthmEmail('user@fake.student.uthm.edu.my').ok, false);
+assert.equal(validateUthmEmail('user@uthm.edu.my.evil.com').ok, false);
+assert.equal(validateUthmEmail('@student.uthm.edu.my').ok, false);
+assert.equal(validateUthmEmail('bad user@student.uthm.edu.my').ok, false);
+assert.equal(validateUthmEmail('').ok, false);
 
 console.log('ALL_CORE_TESTS_PASSED');

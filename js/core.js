@@ -243,6 +243,19 @@ export function validateOrderPayload(payload) {
   return { ok: errors.length === 0, errors };
 }
 
+export function validateUthmEmail(rawEmail) {
+  const email = String(rawEmail || '').trim().toLowerCase();
+  const pattern = /^[a-z0-9][a-z0-9._-]{0,63}@(?:student\.uthm\.edu\.my|uthm\.edu\.my)$/;
+  if (!pattern.test(email)) {
+    return {
+      ok: false,
+      email,
+      error: 'Only @student.uthm.edu.my and @uthm.edu.my email addresses are allowed to register.'
+    };
+  }
+  return { ok: true, email, error: '' };
+}
+
 export function escapeHtml(value) {
   return String(value ?? '')
     .replace(/&/g, '&amp;')

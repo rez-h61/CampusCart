@@ -1,5 +1,5 @@
 import { isSupabaseConfigured } from '../config.js';
-import { escapeHtml } from '../core.js';
+import { escapeHtml, validateUthmEmail } from '../core.js';
 import { getSupabase, fetchColleges } from '../supabase-client.js';
 import { initNav } from '../nav.js';
 
@@ -49,8 +49,9 @@ async function init() {
       showFeedback('error', 'Please enter your full name.');
       return;
     }
-    if (!email.includes('@')) {
-      showFeedback('error', 'Please enter a valid email address.');
+    const emailCheck = validateUthmEmail(email);
+    if (!emailCheck.ok) {
+      showFeedback('error', emailCheck.error);
       return;
     }
     if (phone.length < 8) {
@@ -68,7 +69,7 @@ async function init() {
     try {
       const supabase = await getSupabase();
       const { data, error } = await supabase.auth.signUp({
-        email,
+        email: emailCheck.email,
         password,
         options: {
           data: {

@@ -36,6 +36,7 @@ Run in Supabase SQL Editor in order:
 7. `supabase/migrations/007_delivery_zones_scope.sql`
 8. `supabase/migrations/008_offcampus_map_link.sql`
 9. `supabase/migrations/009_auto_complete_delivered.sql`
+10. `supabase/migrations/010_uthm_email_only.sql`
 
 Step-by-step setup and Admin promotion instructions live in `docs/SUPABASE_SETUP.md`.
 

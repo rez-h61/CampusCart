@@ -20,6 +20,7 @@ Open **SQL Editor** -> **New query** in Supabase, then run each file from `supab
 7. `007_delivery_zones_scope.sql`: Replaces the generic off-campus entry with specific Parit Raja student housing zones and requires delivery address details (3 to 300 characters).
 8. `008_offcampus_map_link.sql`: Adds `delivery_map_url` to `orders` and requires a valid Google Maps link (`https://...`) for off-campus requests.
 9. `009_auto_complete_delivered.sql`: Adds `delivered_at`, `auto_complete_delivered_orders()` (3-hour auto-completion), late QR payment support, updated notification triggers, and optional `pg_cron` scheduling.
+10. `010_uthm_email_only.sql`: Restricts new account registrations to `@student.uthm.edu.my` and `@uthm.edu.my` email domains while leaving existing accounts untouched.
 
 ## 3. Authentication Settings (for Testing)
 1. Go to **Authentication** -> **Providers** -> **Email**.
