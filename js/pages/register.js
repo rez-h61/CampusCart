@@ -83,7 +83,7 @@ async function init() {
       if (error) throw error;
 
       if (data.session) {
-        window.location.href = 'orders.html';
+        window.location.href = 'index.html';
         return;
       }
 

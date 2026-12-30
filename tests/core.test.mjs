@@ -132,8 +132,9 @@ assert.equal(sanitizeNextPage('notifications.html'), 'notifications.html');
 assert.equal(sanitizeNextPage('shopper-jobs.html'), 'shopper-jobs.html');
 assert.equal(sanitizeNextPage('my-jobs.html'), 'my-jobs.html');
 assert.equal(sanitizeNextPage('admin.html'), 'admin.html');
-assert.equal(sanitizeNextPage('https://evil.example'), 'orders.html');
-assert.equal(sanitizeNextPage('//evil.example'), 'orders.html');
+assert.equal(sanitizeNextPage(''), 'index.html');
+assert.equal(sanitizeNextPage('https://evil.example'), 'index.html');
+assert.equal(sanitizeNextPage('//evil.example'), 'index.html');
 
 // Google Maps link and coordinate parsing
 const pinUrl = parseMapLocation('https://www.google.com/maps/place/99+Speedmart/@1.8600,103.0700,17z/data=!3m1!4b1!8m2!3d1.864812!4d103.073541');

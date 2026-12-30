@@ -297,7 +297,7 @@ export function validateReceiptInput({ actualCost, file, noReceiptNote }) {
 
 export function sanitizeNextPage(rawNext) {
   const candidate = String(rawNext || '').trim();
-  return ALLOWED_NEXT_PAGES.has(candidate) ? candidate : 'orders.html';
+  return ALLOWED_NEXT_PAGES.has(candidate) ? candidate : 'index.html';
 }
 
 function roundCoord(value) {
