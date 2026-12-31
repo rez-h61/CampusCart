@@ -1,5 +1,4 @@
 -- CampusCart Migration 009: Auto-Complete Delivered Orders After 3 Hours
--- Safe to re-run: preserves all existing profiles, stores, colleges, orders, receipts, and QR uploads.
 
 -- 1. Track exact delivery timestamp on orders
 alter table public.orders

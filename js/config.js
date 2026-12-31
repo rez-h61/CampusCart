@@ -1,4 +1,4 @@
-// CampusCart Supabase configuration (public publishable key only; never use service_role here)
+// Supabase configuration
 
 export const SUPABASE_URL = 'https://xsnhlbnjcoqyewssdlnw.supabase.co';
 export const SUPABASE_ANON_KEY = 'sb_publishable_v8BO6uOt5dkR4rkBX9i08g_PDZruo_h';

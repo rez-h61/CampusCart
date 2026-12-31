@@ -1,5 +1,4 @@
 -- CampusCart Migration 005: Public Storage Bucket for Store Photos
--- Safe to re-run: preserves all existing buckets, policies, stores, and orders.
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (

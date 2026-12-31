@@ -1,5 +1,4 @@
 -- CampusCart Migration 004: Admin-Managed Colleges & Delivery Locations
--- Safe to re-run: preserves all existing profiles, stores, orders, receipts, and QR uploads.
 
 create table if not exists public.colleges (
   id uuid primary key default gen_random_uuid(),

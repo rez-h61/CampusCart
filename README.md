@@ -40,10 +40,9 @@ Run in Supabase SQL Editor in order:
 
 Step-by-step setup and Admin promotion instructions live in `docs/SUPABASE_SETUP.md`.
 
-## Run Locally & Test
+## Run Locally
 
 ```bash
 cd CampusCart
 python3 -m http.server 8000
-node tests/core.test.mjs
 ```

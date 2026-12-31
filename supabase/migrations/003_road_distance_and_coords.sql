@@ -1,5 +1,4 @@
 -- CampusCart Migration 003: Store Coordinates & Road-Distance RPC
--- Safe to re-run: preserves all existing profiles, orders, receipts, and QR uploads.
 
 alter table public.stores
   add column if not exists lat numeric(9, 6),

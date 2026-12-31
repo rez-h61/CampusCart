@@ -49,12 +49,11 @@ where id = (select id from auth.users where email = 'admin@student.uthm.edu.my')
 
 Replace the email with the target registered account, then refresh the site to reveal the **Admin** dashboard link (`admin.html`).
 
-## 6. Run Locally and Test
+## 6. Run Locally
 From inside the `CampusCart` directory:
 
 ```bash
 python3 -m http.server 8000
-node tests/core.test.mjs
 ```
 
 Open `http://localhost:8000` in your browser. Use two separate accounts (normal window and Incognito) to verify Row Level Security isolation between customers and shoppers.

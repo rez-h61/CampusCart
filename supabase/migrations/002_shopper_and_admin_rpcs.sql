@@ -1,5 +1,4 @@
 -- CampusCart Migration 002: Shopper & Admin RPCs
--- Safe to re-run: preserves existing profiles, stores, orders, and QR uploads.
 
 -- 1. List available Pending jobs for active shoppers (omits private phone & delivery_notes)
 create or replace function public.list_available_jobs()

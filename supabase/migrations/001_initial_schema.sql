@@ -1,5 +1,4 @@
 -- CampusCart Migration 001: Initial Schema
--- Safe to re-run: uses IF NOT EXISTS / CREATE OR REPLACE / ON CONFLICT DO NOTHING where appropriate.
 
 create extension if not exists pgcrypto;
 

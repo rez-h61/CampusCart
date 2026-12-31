@@ -1,5 +1,4 @@
 -- CampusCart Migration 008: Mandatory Google Maps Share Link for Off-Campus Orders
--- Safe to re-run: preserves all existing profiles, stores, orders, receipts, and QR uploads.
 
 alter table public.orders
   add column if not exists delivery_map_url text;

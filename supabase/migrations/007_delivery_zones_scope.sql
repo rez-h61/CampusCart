@@ -1,5 +1,4 @@
 -- CampusCart Migration 007: Specific Off-Campus Delivery Zones & Required Delivery Address Details
--- Safe to re-run: preserves all existing profiles, stores, orders, receipts, and QR uploads.
 
 delete from public.colleges
 where name = 'Off-Campus (Parit Raja)';
